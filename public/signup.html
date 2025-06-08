@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>Signup - Football Tournament</title>
+    <title>Sign Up - Football Tournament</title>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
@@ -19,7 +19,7 @@
   </head>
   <body class="bg-[#f9fcf8] min-h-screen flex flex-col justify-center items-center">
     <div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg">
-      <h1 class="text-4xl font-bold text-[#111b0e]">Signup</h1>
+      <h1 class="text-4xl font-bold text-[#111b0e]">Sign Up</h1>
       <form id="signupForm" class="space-y-4">
         <input id="name" type="text" placeholder="Name" class="block w-full p-3 rounded bg-[#e7edf4]" required />
         <input id="fatherName" type="text" placeholder="Father's Name" class="block w-full p-3 rounded bg-[#e7edf4]" required />
@@ -32,45 +32,58 @@
         </select>
         <input id="idNumber" type="text" placeholder="ID Number" class="block w-full p-3 rounded bg-[#e7edf4]" required />
         <input id="phone" type="text" placeholder="Phone Number" class="block w-full p-3 rounded bg-[#e7edf4]" required />
-        <button type="submit" class="block w-full bg-[#0b80ee] text-white font-bold text-lg py-3 rounded-xl hover:bg-blue-700 transition">Signup</button>
+        <input id="password" type="password" placeholder="Password" class="block w-full p-3 rounded bg-[#e7edf4]" required />
+        <input id="confirmPassword" type="password" placeholder="Confirm Password" class="block w-full p-3 rounded bg-[#e7edf4]" required />
+        <button type="submit" class="block w-full bg-[#0b80ee] text-white font-bold text-lg py-3 rounded-xl hover:bg-blue-700 transition">Sign Up</button>
       </form>
-      <p class="text-sm text-[#111b0e]">Note: Admin access must be granted by a super user after signup.</p>
-      <a href="admin-login.html" class="text-[#0b80ee] hover:underline">Back to Login</a>
+      <p id="errorMessage" class="text-red-500 hidden">Passwords do not match. Please try again.</p>
+      <p class="text-sm text-[#111b0e]">
+        Already have an account?
+        <a href="admin-login.html" class="text-[#0b80ee] hover:underline">Back to Login</a>
+      </p>
     </div>
 
     <script>
-  document.getElementById('signupForm').addEventListener('submit', async function (event) {
-    event.preventDefault();
+      document.getElementById('signupForm').addEventListener('submit', async function (event) {
+        event.preventDefault();
 
-    const user = {
-      name: document.getElementById('name').value,
-      fatherName: document.getElementById('fatherName').value,
-      dob: document.getElementById('dob').value,
-      idType: document.getElementById('idType').value,
-      idNumber: document.getElementById('idNumber').value,
-      phone: document.getElementById('phone').value,
-      isAdmin: false // default to non-admin
-    };
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
 
-    try {
-      const response = await fetch('https://football-tournament-api.onrender.com/api/signup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(user)
+        if (password !== confirmPassword) {
+          document.getElementById('errorMessage').classList.remove('hidden');
+          return;
+        }
+
+        const user = {
+          name: document.getElementById('name').value,
+          fatherName: document.getElementById('fatherName').value,
+          dob: document.getElementById('dob').value,
+          idType: document.getElementById('idType').value,
+          idNumber: document.getElementById('idNumber').value,
+          phone: document.getElementById('phone').value,
+          password: password,
+          isAdmin: false // default to non-admin
+        };
+
+        try {
+          const response = await fetch('https://football-tournament-api.onrender.com/api/signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(user)
+          });
+
+          if (response.ok) {
+            alert('Signup successful! Please wait for admin approval.');
+            window.location.href = 'admin-login.html';
+          } else {
+            const error = await response.json();
+            alert('Signup failed: ' + error.error);
+          }
+        } catch (err) {
+          alert('Network error: ' + err.message);
+        }
       });
-
-      if (response.ok) {
-        alert('Signup successful! Please wait for admin approval.');
-        window.location.href = 'admin-login.html';
-      } else {
-        const error = await response.json();
-        alert('Signup failed: ' + error.error);
-      }
-    } catch (err) {
-      alert('Network error: ' + err.message);
-    }
-  });
-</script>
-
+    </script>
   </body>
 </html>
