@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Admin Users - Football Tournament</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&family=Lexend:wght@400;500;700;900&family=Noto+Sans:wght@400;500;700;900"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <style>
+      body {
+        font-family: 'Lexend', 'Noto Sans', sans-serif;
+      }
+    </style>
+  </head>
+  <body class="bg-[#f9fcf8] min-h-screen flex flex-col justify-center items-center">
+    <div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg w-full max-w-6xl">
+      <h1 class="text-4xl font-bold text-[#111b0e]">Admin Users</h1>
+      <table id="usersTable" class="min-w-full bg-white mt-4 border">
+        <thead>
+          <tr class="bg-gray-100">
+            <th class="py-2 px-4 border">Name</th>
+            <th class="py-2 px-4 border">Father's Name</th>
+            <th class="py-2 px-4 border">DOB</th>
+            <th class="py-2 px-4 border">ID Type</th>
+            <th class="py-2 px-4 border">ID Number</th>
+            <th class="py-2 px-4 border">Phone</th>
+            <th class="py-2 px-4 border">Admin Access</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- User rows will be inserted here by JavaScript -->
+        </tbody>
+      </table>
+    </div>
+
+    <script>
+      async function fetchUsers() {
+        try {
+          const response = await fetch('https://football-tournament-api.onrender.com/api/users');
+          const users = await response.json();
+          populateUsersTable(users);
+        } catch (err) {
+          console.error('Error fetching users:', err);
+        }
+      }
+
+      function populateUsersTable(users) {
+        const tableBody = document.getElementById('usersTable').getElementsByTagName('tbody')[0];
+        users.forEach(user => {
+          const row = tableBody.insertRow();
+          Object.values(user).forEach((text, index) => {
+            if (index < 6) { // Only add the first 6 fields to the table
+              const cell = row.insertCell();
+              cell.textContent = text;
+              cell.className = 'py-2 px-4 border';
+            }
+          });
+
+          // Add Admin Access toggle button
+          const cell = row.insertCell();
+          const button = document.createElement('button');
+          button.textContent = user.isAdmin ? 'Revoke Admin' : 'Grant Admin';
+          button.className = user.isAdmin ? 'bg-red-500 text-white py-2 px-4 rounded' : 'bg-green-500 text-white py-2 px-4 rounded';
+          button.onclick = () => toggleAdminAccess(user._id, !user.isAdmin);
+          cell.appendChild(button);
+          cell.className = 'py-2 px-4 border';
+        });
+      }
+
+      async function toggleAdminAccess(userId, isAdmin) {
+        try {
+          const response = await fetch(`https://football-tournament-api.onrender.com/api/users/${userId}/admin`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ isAdmin })
+          });
+
+          if (response.ok) {
+            alert('Admin access updated successfully!');
+            location.reload();
+          } else {
+            const error = await response.json();
+            alert('Error updating admin access: ' + error.error);
+          }
+        } catch (err) {
+          alert('Network error: ' + err.message);
+        }
+      }
+
+      window.onload = fetchUsers;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Super Admin Login - Football Tournament</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&family=Lexend:wght@400;500;700;900&family=Noto+Sans:wght@400;500;700;900"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <style>
+      body {
+        font-family: 'Lexend', 'Noto Sans', sans-serif;
+      }
+    </style>
+  </head>
+  <body class="bg-[#f9fcf8] min-h-screen flex flex-col justify-center items-center">
+    <div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg">
+      <h1 class="text-4xl font-bold text-[#111b0e]">Super Admin Login</h1>
+      <form id="superAdminLoginForm" class="space-y-4">
+        <input id="username" type="text" placeholder="Username" class="block w-full p-3 rounded bg-[#e7edf4]" required />
+        <input id="password" type="password" placeholder="Password" class="block w-full p-3 rounded bg-[#e7edf4]" required />
+        <button type="submit" class="block w-full bg-[#0b80ee] text-white font-bold text-lg py-3 rounded-xl hover:bg-blue-700 transition">Login</button>
+      </form>
+      <p id="errorMessage" class="text-red-500 hidden">Invalid credentials. Please try again.</p>
+    </div>
+
+    <script>
+      document.getElementById('superAdminLoginForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        // Hardcoded credentials
+        const validUsername = 'superadmin';
+        const validPassword = 'superpassword123';
+
+        if (username === validUsername && password === validPassword) {
+          window.location.href = 'admin-users.html';
+        } else {
+          document.getElementById('errorMessage').classList.remove('hidden');
+        }
+      });
+    </script>
+  </body>
+</html>

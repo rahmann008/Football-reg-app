@@ -1,0 +1,26 @@
+const express = require('express');
+const router = express.Router();
+const User = require('../models/User');
+
+// GET all users
+router.get('/', async (req, res) => {
+  try {
+    const users = await User.find({}, '-password'); // exclude password
+    res.json(users);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// PUT to update admin status
+router.put('/:id/admin', async (req, res) => {
+  try {
+    const { isAdmin } = req.body;
+    const user = await User.findByIdAndUpdate(req.params.id, { isAdmin }, { new: true });
+    res.json(user);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+module.exports = router;
