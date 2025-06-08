@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Signup - Football Tournament</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&family=Lexend:wght@400;500;700;900&family=Noto+Sans:wght@400;500;700;900"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <style>
+      body {
+        font-family: 'Lexend', 'Noto Sans', sans-serif;
+      }
+    </style>
+  </head>
+  <body class="bg-[#f9fcf8] min-h-screen flex flex-col justify-center items-center">
+    <div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg">
+      <h1 class="text-4xl font-bold text-[#111b0e]">Signup</h1>
+      <form id="signupForm" class="space-y-4">
+        <input id="name" type="text" placeholder="Name" class="block w-full p-3 rounded bg-[#e7edf4]" required />
+        <input id="fatherName" type="text" placeholder="Father's Name" class="block w-full p-3 rounded bg-[#e7edf4]" required />
+        <input id="dob" type="date" placeholder="Date of Birth" class="block w-full p-3 rounded bg-[#e7edf4]" required />
+        <select id="idType" class="block w-full p-3 rounded bg-[#e7edf4]" required>
+          <option value="">Select ID Type</option>
+          <option value="Passport">Passport</option>
+          <option value="National ID">National ID</option>
+          <option value="Driving License">Driving License</option>
+        </select>
+        <input id="idNumber" type="text" placeholder="ID Number" class="block w-full p-3 rounded bg-[#e7edf4]" required />
+        <input id="phone" type="text" placeholder="Phone Number" class="block w-full p-3 rounded bg-[#e7edf4]" required />
+        <button type="submit" class="block w-full bg-[#0b80ee] text-white font-bold text-lg py-3 rounded-xl hover:bg-blue-700 transition">Signup</button>
+      </form>
+      <p class="text-sm text-[#111b0e]">Note: Admin access must be granted by a super user after signup.</p>
+      <a href="admin-login.html" class="text-[#0b80ee] hover:underline">Back to Login</a>
+    </div>
+
+    <script>
+  document.getElementById('signupForm').addEventListener('submit', async function (event) {
+    event.preventDefault();
+
+    const user = {
+      name: document.getElementById('name').value,
+      fatherName: document.getElementById('fatherName').value,
+      dob: document.getElementById('dob').value,
+      idType: document.getElementById('idType').value,
+      idNumber: document.getElementById('idNumber').value,
+      phone: document.getElementById('phone').value,
+      isAdmin: false // default to non-admin
+    };
+
+    try {
+      const response = await fetch('https://football-tournament-api.onrender.com/api/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(user)
+      });
+
+      if (response.ok) {
+        alert('Signup successful! Please wait for admin approval.');
+        window.location.href = 'admin-login.html';
+      } else {
+        const error = await response.json();
+        alert('Signup failed: ' + error.error);
+      }
+    } catch (err) {
+      alert('Network error: ' + err.message);
+    }
+  });
+</script>
+
+  </body>
+</html>

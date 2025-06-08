@@ -1,61 +1,53 @@
+<!DOCTYPE html>
 <html>
   <head>
-    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <title>Admin Login - Football Tournament</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       as="style"
       onload="this.rel='stylesheet'"
-      href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter%3Awght%40400%3B500%3B700%3B900&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900"
+      href="https://fonts.googleapis.com/css2?display=swap&family=Lexend:wght@400;500;700;900&family=Noto+Sans:wght@400;500;700;900"
     />
-
-    <title>Stitch Design</title>
-    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
-
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <style>
+      body {
+        font-family: 'Lexend', 'Noto Sans', sans-serif;
+      }
+    </style>
   </head>
-  <body>
-    <div class="relative flex size-full min-h-screen flex-col bg-slate-50 justify-between group/design-root overflow-x-hidden" style='font-family: Inter, "Noto Sans", sans-serif;'>
-      <div>
-        <div class="flex items-center bg-slate-50 p-4 pb-2 justify-between">
-          <h2 class="text-[#0d141c] text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center pl-12 pr-12">Tournament Admin</h2>
-        </div>
-        <h1 class="text-[#0d141c] text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 text-center pb-3 pt-5">Admin Login</h1>
-        <div class="flex max-w-[480px] flex-wrap items-end gap-4 px-4 py-3">
-          <label class="flex flex-col min-w-40 flex-1">
-            <input
-              placeholder="Username"
-              class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-[#0d141c] focus:outline-0 focus:ring-0 border-none bg-[#e7edf4] focus:border-none h-14 placeholder:text-[#49739c] p-4 text-base font-normal leading-normal"
-              value=""
-            />
-          </label>
-        </div>
-        <div class="flex max-w-[480px] flex-wrap items-end gap-4 px-4 py-3">
-          <label class="flex flex-col min-w-40 flex-1">
-            <input
-              placeholder="Password"
-              class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-[#0d141c] focus:outline-0 focus:ring-0 border-none bg-[#e7edf4] focus:border-none h-14 placeholder:text-[#49739c] p-4 text-base font-normal leading-normal"
-              value=""
-            />
-          </label>
-        </div>
-        <div class="flex px-4 py-3">
-          <button
-            class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 flex-1 bg-[#0c7ff2] text-slate-50 text-sm font-bold leading-normal tracking-[0.015em]"
-          >
-            <span class="truncate">Login</span>
-          </button>
-        </div>
-      </div>
-      <div>
-        <div
-          class="w-full bg-center bg-no-repeat aspect-square bg-cover rounded-none group-[:not(.dark)]/design-root:hidden"
-          style='background-image: url("/dark.svg"); aspect-ratio: 390 / 320;'
-        ></div>
-        <div
-          class="w-full bg-center bg-no-repeat aspect-square bg-cover rounded-none group-[.dark]/design-root:hidden"
-          style='background-image: url("/light.svg"); aspect-ratio: 390 / 320;'
-        ></div>
-      </div>
+  <body class="bg-[#f9fcf8] min-h-screen flex flex-col justify-center items-center">
+    <div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg">
+      <h1 class="text-4xl font-bold text-[#111b0e]">Admin Login</h1>
+      <form id="adminLoginForm" class="space-y-4">
+        <input id="username" type="text" placeholder="Username" class="block w-full p-3 rounded bg-[#e7edf4]" required />
+        <input id="password" type="password" placeholder="Password" class="block w-full p-3 rounded bg-[#e7edf4]" required />
+        <button type="submit" class="block w-full bg-[#0b80ee] text-white font-bold text-lg py-3 rounded-xl hover:bg-blue-700 transition">Login</button>
+      </form>
+      <p id="errorMessage" class="text-red-500 hidden">Invalid credentials. Please try again.</p>
+      <p class="text-sm text-[#111b0e]">
+  Don't have an account?
+  <a href="signup.html" class="text-[#0b80ee] hover:underline">Sign up here</a>
+</p>
+
     </div>
+
+    <script>
+      document.getElementById('adminLoginForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        // Hardcoded credentials
+        const validUsername = 'admin';
+        const validPassword = 'password123';
+
+        if (username === validUsername && password === validPassword) {
+          window.location.href = 'admin-home.html';
+        } else {
+          document.getElementById('errorMessage').classList.remove('hidden');
+        }
+      });
+    </script>
   </body>
 </html>
