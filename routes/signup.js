@@ -5,7 +5,31 @@ const User = require('../models/User');
 // POST /api/signup
 router.post('/', async (req, res) => {
   try {
-    const user = new User(req.body);
+    const {
+      name,
+      fatherName,
+      dob,
+      idType,
+      idNumber,
+      phone,
+      password
+    } = req.body;
+
+    if (!password || password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters long' });
+    }
+
+    const user = new User({
+      name,
+      fatherName,
+      dob,
+      idType,
+      idNumber,
+      phone,
+      password,
+      isAdmin: false
+    });
+
     await user.save();
     res.status(201).json({ message: 'Signup successful. Awaiting admin approval.' });
   } catch (error) {
@@ -14,3 +38,4 @@ router.post('/', async (req, res) => {
 });
 
 module.exports = router;
+
