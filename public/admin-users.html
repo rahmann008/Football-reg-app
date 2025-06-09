@@ -39,100 +39,124 @@
       </table>
     </div>
 
-    <script>
-      async function fetchUsers() {
-        try {
-          const response = await fetch('https://football-tournament-api.onrender.com/api/users');
-          const users = await response.json();
-          populateUsersTable(users);
-        } catch (err) {
-          alert('Error fetching users: ' + err.message);
-        }
-      }
+    
+<script>
+    async function fetchUsers() {
+      try {
+        const response = await fetch('https://football-tournament-api.onrender.com/api/users');
+        const users = await response.json();
+        populateUsersTable(users);
+      } catch (err) {
+        alert('Error fetching users: ' + err.message);
+      }
+    }
 
-      function populateUsersTable(users) {
-        const tableBody = document.getElementById('usersTable').getElementsByTagName('tbody')[0];
-        tableBody.innerHTML = ''; // Clear existing rows
+    function populateUsersTable(users) {
+      const tableBody = document.getElementById('usersTable').getElementsByTagName('tbody')[0];
+      tableBody.innerHTML = '';
+      users.forEach(user => {
+        const row = tableBody.insertRow();
+        const fields = [
+          user.name,
+          user.fatherName,
+          new Date(user.dob).toLocaleDateString(),
+          user.idType,
+          user.idNumber,
+          user.phone
+        ];
+        fields.forEach(text => {
+          const cell = row.insertCell();
+          cell.textContent = text;
+          cell.className = 'py-2 px-4 border';
+        });
 
-        users.forEach(user => {
-          const row = tableBody.insertRow();
+        const adminCell = row.insertCell();
+        const adminBtn = document.createElement('button');
+        adminBtn.textContent = user.isAdmin ? 'Revoke Admin' : 'Grant Admin';
+        adminBtn.className = user.isAdmin
+          ? 'bg-red-500 text-white py-2 px-4 rounded'
+          : 'bg-green-500 text-white py-2 px-4 rounded';
+        adminBtn.onclick = () => toggleAdminAccess(user._id, !user.isAdmin);
+        adminCell.appendChild(adminBtn);
+        adminCell.className = 'py-2 px-4 border';
 
-          const fields = [
-            user.name,
-            user.fatherName,
-            new Date(user.dob).toLocaleDateString(),
-            user.idType,
-            user.idNumber,
-            user.phone
-          ];
+        const actionCell = row.insertCell();
+        actionCell.className = 'py-2 px-4 border';
 
-          fields.forEach(text => {
-            const cell = row.insertCell();
-            cell.textContent = text;
-            cell.className = 'py-2 px-4 border';
-          });
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.className = 'ml-2 bg-gray-500 text-white py-2 px-4 rounded';
+        deleteBtn.onclick = () => deleteUser(user._id);
+        actionCell.appendChild(deleteBtn);
 
-          // Admin Access toggle
-          const cell = row.insertCell();
-          const button = document.createElement('button');
-          button.textContent = user.isAdmin ? 'Revoke Admin' : 'Grant Admin';
-          button.className = user.isAdmin
-            ? 'bg-red-500 text-white py-2 px-4 rounded'
-            : 'bg-green-500 text-white py-2 px-4 rounded';
-          button.onclick = () => toggleAdminAccess(user._id, !user.isAdmin);
-          cell.appendChild(button);
-          cell.className = 'py-2 px-4 border';
+        const resetBtn = document.createElement('button');
+        resetBtn.textContent = 'Reset Password';
+        resetBtn.className = 'ml-2 bg-blue-500 text-white py-2 px-4 rounded';
+        resetBtn.onclick = () => {
+          const newPassword = prompt('Enter new password for this user:');
+          if (newPassword) resetPassword(user._id, newPassword);
+        };
+        actionCell.appendChild(resetBtn);
+      });
+    }
 
-          // Delete User button
-          const deleteBtn = document.createElement('button');
-          deleteBtn.textContent = 'Delete';
-          deleteBtn.className = 'ml-2 bg-gray-500 text-white py-2 px-4 rounded';
-          deleteBtn.onclick = () => deleteUser(user._id);
-          cell.appendChild(deleteBtn);
-        });
-      }
+    async function toggleAdminAccess(userId, isAdmin) {
+      try {
+        const response = await fetch(`https://football-tournament-api.onrender.com/api/users/${userId}/admin`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ isAdmin })
+        });
+        if (response.ok) {
+          alert('Admin access updated successfully!');
+          fetchUsers();
+        } else {
+          const error = await response.json();
+          alert('Error updating admin access: ' + error.error);
+        }
+      } catch (err) {
+        alert('Network error: ' + err.message);
+      }
+    }
 
-      async function toggleAdminAccess(userId, isAdmin) {
-        try {
-          const response = await fetch(`https://football-tournament-api.onrender.com/api/users/${userId}/admin`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ isAdmin })
-          });
+    async function deleteUser(userId) {
+      if (!confirm('Are you sure you want to delete this user?')) return;
+      try {
+        const response = await fetch(`https://football-tournament-api.onrender.com/api/users/${userId}`, {
+          method: 'DELETE'
+        });
+        if (response.ok) {
+          alert('User deleted successfully!');
+          fetchUsers();
+        } else {
+          const error = await response.json();
+          alert('Error deleting user: ' + error.error);
+        }
+      } catch (err) {
+        alert('Network error: ' + err.message);
+      }
+    }
 
-          if (response.ok) {
-            alert('Admin access updated successfully!');
-            fetchUsers();
-          } else {
-            const error = await response.json();
-            alert('Error updating admin access: ' + error.error);
-          }
-        } catch (err) {
-          alert('Network error: ' + err.message);
-        }
-      }
+    async function resetPassword(userId, newPassword) {
+      try {
+        const response = await fetch(`https://football-tournament-api.onrender.com/api/users/${userId}/password`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: newPassword })
+        });
+        if (response.ok) {
+          alert('Password reset successfully!');
+        } else {
+          const error = await response.json();
+          alert('Error resetting password: ' + error.error);
+        }
+      } catch (err) {
+        alert('Network error: ' + err.message);
+      }
+    }
 
-      async function deleteUser(userId) {
-        if (!confirm('Are you sure you want to delete this user?')) return;
+    window.onload = fetchUsers;
+  </script>
 
-        try {
-          const response = await fetch(`https://football-tournament-api.onrender.com/api/users/${userId}`, {
-            method: 'DELETE'
-          });
-
-          if (response.ok) {
-            alert('User deleted successfully!');
-            fetchUsers();
-          } else {
-            const error = await response.json();
-            alert('Error deleting user: ' + error.error);
-          }
-        } catch (err) {
-          alert('Network error: ' + err.message);
-        }
-      }
-
-      window.onload = fetchUsers;
-    </script>
   </body>
 </html>

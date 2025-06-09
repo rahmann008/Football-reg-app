@@ -20,7 +20,7 @@
     <div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg">
       <h1 class="text-4xl font-bold text-[#111b0e]">Admin Login</h1>
       <form id="adminLoginForm" class="space-y-4">
-        <input id="username" type="text" placeholder="Username" class="block w-full p-3 rounded bg-[#e7edf4]" required />
+        <input id="username" type="text" placeholder="Enter your ID Number" class="block w-full p-3 rounded bg-[#e7edf4]" required />
         <input id="password" type="password" placeholder="Password" class="block w-full p-3 rounded bg-[#e7edf4]" required />
         <button type="submit" class="block w-full bg-[#0b80ee] text-white font-bold text-lg py-3 rounded-xl hover:bg-blue-700 transition">Login</button>
       </form>
@@ -33,21 +33,38 @@
     </div>
 
     <script>
-      document.getElementById('adminLoginForm').addEventListener('submit', function(event) {
-        event.preventDefault();
-        const username = document.getElementById('username').value;
-        const password = document.getElementById('password').value;
+document.getElementById('adminLoginForm').addEventListener('submit', async function(event) {
+  event.preventDefault();
+  const idNumber = document.getElementById('username').value; // using ID as username
+  const password = document.getElementById('password').value;
 
-        // Hardcoded credentials
-        const validUsername = 'admin';
-        const validPassword = 'password123';
+  try {
+    const response = await fetch('https://football-tournament-api.onrender.com/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idNumber, password })
+    });
 
-        if (username === validUsername && password === validPassword) {
-          window.location.href = 'admin-home.html';
-        } else {
-          document.getElementById('errorMessage').classList.remove('hidden');
-        }
-      });
-    </script>
+    const result = await response.json();
+
+    if (response.ok && result.isAdmin) {
+      window.location.href = 'admin-home.html';
+    } else {
+      document.getElementById('errorMessage').textContent = 'Invalid ID or password, or not an admin.';
+      document.getElementById('errorMessage').classList.remove('hidden');
+    }
+  } catch (err) {
+    document.getElementById('errorMessage').textContent = 'Network error. Please try again.';
+    document.getElementById('errorMessage').classList.remove('hidden');
+  }
+});
+</script>
+
+    <p class="text-sm text-[#111b0e]">
+  <a href="#" onclick="alert('Please contact the super admin to reset your password.'); return false;" class="text-[#0b80ee] hover:underline">
+    Forgot Password?
+  </a>
+</p>
+
   </body>
 </html>
