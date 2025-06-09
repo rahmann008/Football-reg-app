@@ -58,7 +58,7 @@ router.put('/:id/password', async (req, res) => {
   }
 });
 
-const bcrypt = require('bcrypt');
+//const bcrypt = require('bcrypt');
 
 router.post('/login', async (req, res) => {
   const { idNumber, password } = req.body;
