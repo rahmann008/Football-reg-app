@@ -58,6 +58,23 @@ router.put('/:id/password', async (req, res) => {
   }
 });
 
+const bcrypt = require('bcrypt');
+
+router.post('/login', async (req, res) => {
+  const { idNumber, password } = req.body;
+  try {
+    const user = await User.findOne({ idNumber });
+    if (!user) return res.status(401).json({ error: 'Invalid credentials' });
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) return res.status(401).json({ error: 'Invalid credentials' });
+
+    res.json({ message: 'Login successful', isAdmin: user.isAdmin });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 
 
 module.exports = router;
