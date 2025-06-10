@@ -25,6 +25,19 @@ router.get('/', async (req, res) => {
 });
 
 
+// GET team by ID with safe check
+router.get('/:id', async (req, res) => {
+  try {
+    const team = await Team.findById(req.params.id).populate('players');
+    if (!team) return res.status(404).json({ error: 'Team not found' });
+    res.json(team);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
+
 // Update team name
 router.put('/:id', async (req, res) => {
   try {
