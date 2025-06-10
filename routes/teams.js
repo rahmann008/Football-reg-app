@@ -13,6 +13,18 @@ router.get('/:id', async (req, res) => {
   }
 });
 
+
+// GET all teams
+router.get('/', async (req, res) => {
+  try {
+    const teams = await Team.find().populate('players');
+    res.json(teams);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
 // Update team name
 router.put('/:id', async (req, res) => {
   try {
