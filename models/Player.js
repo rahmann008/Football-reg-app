@@ -7,7 +7,7 @@ const playerSchema = new mongoose.Schema({
   idType: String,
   idNumber: String,
   phone: String,
-  team: String,
+  position: String,
   division: String,
   registrationDate: Date
 });

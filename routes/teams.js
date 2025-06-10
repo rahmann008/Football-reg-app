@@ -1,0 +1,51 @@
+const express = require('express');
+const router = express.Router();
+const Team = require('../models/Team');
+const Player = require('../models/Player');
+
+// Get team details
+router.get('/:id', async (req, res) => {
+  try {
+    const team = await Team.findById(req.params.id).populate('players');
+    res.json(team);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Update team name
+router.put('/:id', async (req, res) => {
+  try {
+    const team = await Team.findByIdAndUpdate(req.params.id, { name: req.body.name }, { new: true });
+    res.json(team);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Add player to team
+router.post('/:id/players', async (req, res) => {
+  try {
+    const player = await Player.findById(req.body.playerId);
+    const team = await Team.findById(req.params.id);
+    team.players.push(player);
+    await team.save();
+    res.json(team);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Remove player from team
+router.delete('/:id/players/:playerId', async (req, res) => {
+  try {
+    const team = await Team.findById(req.params.id);
+    team.players.pull(req.params.playerId);
+    await team.save();
+    res.json(team);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+module.exports = router;
