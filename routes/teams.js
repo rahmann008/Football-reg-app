@@ -73,4 +73,16 @@ router.delete('/:id/players/:playerId', async (req, res) => {
   }
 });
 
+
+// POST create a new team
+router.post('/', async (req, res) => {
+  try {
+    const team = new Team({ name: req.body.name, players: [] });
+    await team.save();
+    res.json(team);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;
