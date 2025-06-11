@@ -49,6 +49,7 @@ document.getElementById('adminLoginForm').addEventListener('submit', async funct
 
     if (response.ok && result.isAdmin) {
       window.location.href = 'admin-home.html';
+      localStorage.setItem('isAdmin', 'true');
     } else {
       document.getElementById('errorMessage').textContent = 'Invalid ID or password, or not an admin.';
       document.getElementById('errorMessage').classList.remove('hidden');

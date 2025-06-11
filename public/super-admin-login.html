@@ -40,6 +40,7 @@
 
         if (username === validUsername && password === validPassword) {
           window.location.href = 'super-admin-home.html';
+          localStorage.setItem('isSuperAdmin', 'true'); 
         } else {
           document.getElementById('errorMessage').classList.remove('hidden');
         }
