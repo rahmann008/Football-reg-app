@@ -17,8 +17,7 @@
   </div>
 
   <script>
-    //const isAdmin = localStorage.getItem('isAdmin') === 'true';
-    //const isSuperAdmin = localStorage.getItem('isSuperAdmin') === 'true';
+
     const urlParams = new URLSearchParams(window.location.search);
     const role = urlParams.get('role');
     const isAdmin = role === 'admin' || role === 'superadmin';
