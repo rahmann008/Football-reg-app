@@ -142,7 +142,29 @@
       XLSX.utils.book_append_sheet(wb, ws, "Players");
       XLSX.writeFile(wb, "players.xlsx");
     });
-
+    async function deletePlayer(playerId) {
+      if (!confirm('Are you sure you want to delete this player?')) return;
+      try {
+        const response = await fetch(`https://football-tournament-api.onrender.com/api/players/${playerId}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            'is-admin': localStorage.getItem('isAdmin'),
+            'is-super-admin': localStorage.getItem('isSuperAdmin')
+          }
+        });
+        if (response.ok) {
+          alert('Player deleted successfully.');
+          fetchPlayers();
+        } else {
+          alert('Error deleting player.');
+        }
+      } catch (err) {
+        console.error('Error deleting player:', err);
+        alert('Error deleting player.');
+      }
+    }
+  
     fetchPlayers();
   </script>
   
