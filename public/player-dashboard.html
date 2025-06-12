@@ -22,10 +22,11 @@
   </div>
 
   <script>
+    let players = [];
     async function fetchPlayers() {
       try {
         const response = await fetch('https://football-tournament-api.onrender.com/api/players');
-        const players = await response.json();
+        players = await response.json();
         const playerDetails = document.getElementById('playerDetails');
         if (!Array.isArray(players) || players.length === 0) {
           playerDetails.innerHTML = '<p>No players available.</p>';
