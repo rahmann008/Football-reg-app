@@ -18,10 +18,10 @@
 
   <script>
 
-    /* const urlParams = new URLSearchParams(window.location.search);
-    const role = urlParams.get('role');
-    const isAdmin = role === 'admin' || role === 'superadmin';
-    const isSuperAdmin = role === 'superadmin'; */
+    /*const urlParams = new URLSearchParams(window.location.search);
+    const role = urlParams.get('role'); */
+    const isAdmin = 'admin' || 'superadmin';
+    const isSuperAdmin = 'superadmin'; 
 
 
     async function fetchTeams() {
@@ -40,9 +40,9 @@
           option.textContent = team.name;
           teamSelect.appendChild(option);
         });
-        //if (isAdmin || isSuperAdmin) {
+        if (isAdmin || isSuperAdmin) {
           document.getElementById('addTeamBtn').classList.remove('hidden');
-        //}
+        }
       } catch (err) {
         console.error('Error fetching teams:', err);
         document.getElementById('teamDetails').innerHTML = '<p>Error fetching teams.</p>';
@@ -81,7 +81,7 @@
             </table>
           `;
         }
-       // if (isAdmin || isSuperAdmin) {
+        if (isAdmin || isSuperAdmin) {
           teamDetails.innerHTML += `
             <div class="mt-4">
               <button onclick="editTeamName('${team._id}')" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition">Edit Team Name</button>
@@ -90,7 +90,7 @@
             </div>
           `;
           populatePlayerSelect();
-       // }
+        }
       } catch (err) {
         console.error('Error fetching team details:', err);
         document.getElementById('teamDetails').innerHTML = '<p>Error fetching team details.</p>';
