@@ -79,9 +79,11 @@
                       <input type="radio" name="captain" value="${player._id}" ${player.isCaptain ? 'checked' : ''}>
                     </td>
                     <td class="py-2 px-4 border">
-                      <input type="radio" name="viceCaptain" value="${player._id}" ${player.isViceCaptain ? 'checked' : ''}>
-                    </td>
-
+                     <input type="radio" name="captain" value="${player._id}" onchange="updateCaptain('${team._id}', '${player._id}')">
+                    </td>
+                    <td class="py-2 px-4 border">
+                      <input type="radio" name="viceCaptain" value="${player._id}" onchange="updateViceCaptain('${team._id}', '${player._id}')">
+                    </td>
                     <td class="py-2 px-4 border">
                       <button onclick="deletePlayer('${team._id}', '${player._id}')" class="bg-red-500 text-white py-1 px-2 rounded hover:bg-red-700 transition">Delete</button>
                     </td>
@@ -249,6 +251,60 @@ document.getElementById('confirmDeleteTeamBtn').addEventListener('click', async 
     alert('Error deleting team.');
   }
 });
+
+async function updateCaptain(teamId, playerId) {
+  if (document.querySelector(`input[name="viceCaptain"][value="${playerId}"]`).checked) {
+    alert("A player cannot be both Captain and Vice-Captain.");
+    document.querySelector(`input[name="captain"][value="${playerId}"]`).checked = false;
+    return;
+  }
+  try {
+    const response = await fetch(`https://football-tournament-api.onrender.com/api/teams/${teamId}/captain`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'is-admin': localStorage.getItem('isAdmin'),
+        'is-super-admin': localStorage.getItem('isSuperAdmin')
+      },
+      body: JSON.stringify({ captainId: playerId })
+    });
+    if (response.ok) {
+      alert('Captain updated successfully.');
+      fetchTeamDetails(teamId);
+    } else {
+      alert('Error updating captain.');
+    }
+  } catch (err) {
+    console.error('Error updating captain:', err);
+  }
+}
+
+async function updateViceCaptain(teamId, playerId) {
+  if (document.querySelector(`input[name="captain"][value="${playerId}"]`).checked) {
+    alert("A player cannot be both Captain and Vice-Captain.");
+    document.querySelector(`input[name="viceCaptain"][value="${playerId}"]`).checked = false;
+    return;
+  }
+  try {
+    const response = await fetch(`https://football-tournament-api.onrender.com/api/teams/${teamId}/viceCaptain`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'is-admin': localStorage.getItem('isAdmin'),
+        'is-super-admin': localStorage.getItem('isSuperAdmin')
+      },
+      body: JSON.stringify({ viceCaptainId: playerId })
+    });
+    if (response.ok) {
+      alert('Vice-Captain updated successfully.');
+      fetchTeamDetails(teamId);
+    } else {
+      alert('Error updating vice-captain.');
+    }
+  } catch (err) {
+    console.error('Error updating vice-captain:', err);
+  }
+}
 
 
     fetchTeams();
