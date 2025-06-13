@@ -102,8 +102,11 @@ router.put('/:id/roles', async (req, res) => {
     if (!team) return res.status(404).json({ error: 'Team not found' });
 
     // Ensure both players are part of the team
-    const isCaptainInTeam = team.players.includes(captainId);
-    const isViceInTeam = team.players.includes(viceCaptainId);
+    // const isCaptainInTeam = team.players.includes(captainId);
+    // const isViceInTeam = team.players.includes(viceCaptainId);
+    const isCaptainInTeam = team.players.some(p => p.toString() === captainId);
+    const isViceInTeam = team.players.some(p => p.toString() === viceCaptainId);
+
 
     if (!isCaptainInTeam || !isViceInTeam) {
       return res.status(400).json({ error: 'Both players must be part of the team.' });
