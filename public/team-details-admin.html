@@ -76,9 +76,6 @@
                     <td class="py-2 px-4 border">${player.position}</td>
                     <td class="py-2 px-4 border">${player.phone}</td>
                     <td class="py-2 px-4 border">
-                      <input type="radio" name="captain" value="${player._id}" ${player.isCaptain ? 'checked' : ''}>
-                    </td>
-                    <td class="py-2 px-4 border">
                      <input type="radio" name="captain" value="${player._id}" onchange="updateCaptain('${team._id}', '${player._id}')">
                     </td>
                     <td class="py-2 px-4 border">
@@ -263,8 +260,8 @@ async function updateCaptain(teamId, playerId) {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
-        'is-admin': localStorage.getItem('isAdmin'),
-        'is-super-admin': localStorage.getItem('isSuperAdmin')
+      //  'is-admin': localStorage.getItem('isAdmin'),
+       // 'is-super-admin': localStorage.getItem('isSuperAdmin')
       },
       body: JSON.stringify({ captainId: playerId })
     });
@@ -290,8 +287,8 @@ async function updateViceCaptain(teamId, playerId) {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
-        'is-admin': localStorage.getItem('isAdmin'),
-        'is-super-admin': localStorage.getItem('isSuperAdmin')
+        //'is-admin': localStorage.getItem('isAdmin'),
+        //'is-super-admin': localStorage.getItem('isSuperAdmin')
       },
       body: JSON.stringify({ viceCaptainId: playerId })
     });

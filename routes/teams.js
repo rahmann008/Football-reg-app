@@ -6,8 +6,12 @@ const Player = require('../models/Player');
 // Get team details
 router.get('/:id', async (req, res) => {
   try {
-    const team = await Team.findById(req.params.id).populate('players');
-    res.json(team);
+   // const team = await Team.findById(req.params.id).populate('players');
+   const team = await Team.findById(req.params.id)
+  .populate('players')
+  .populate('captain')
+  .populate('viceCaptain');
+  res.json(team);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -84,5 +88,36 @@ router.post('/', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+// Set captain and vice-captain
+router.put('/:id/roles', async (req, res) => {
+  const { captainId, viceCaptainId } = req.body;
+
+  if (captainId === viceCaptainId) {
+    return res.status(400).json({ error: 'Captain and Vice-Captain cannot be the same player.' });
+  }
+
+  try {
+    const team = await Team.findById(req.params.id);
+    if (!team) return res.status(404).json({ error: 'Team not found' });
+
+    // Ensure both players are part of the team
+    const isCaptainInTeam = team.players.includes(captainId);
+    const isViceInTeam = team.players.includes(viceCaptainId);
+
+    if (!isCaptainInTeam || !isViceInTeam) {
+      return res.status(400).json({ error: 'Both players must be part of the team.' });
+    }
+
+    team.captain = captainId;
+    team.viceCaptain = viceCaptainId;
+    await team.save();
+
+    res.json({ message: 'Roles updated successfully', team });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 
 module.exports = router;
