@@ -6,6 +6,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Team Details</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <style>
+    .badge-captain {
+      background-color: blue;
+      color: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 5px;
+      font-weight: bold;
+    }
+
+    .badge-vice {
+      background-color: orange;
+      color: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 5px;
+      font-weight: bold;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+  </style>
 </head>
 <body class="bg-[#f9fcf8] min-h-screen flex flex-col justify-center items-center">
   <div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg w-full max-w-6xl">
@@ -15,6 +43,8 @@
     </select>
     <div id="teamDetails" class="mt-4"></div>
   </div>
+   <h2>Team Players</h2>
+  <ul id="player-list"></ul>
   <script>
     async function fetchTeams() {
       try {
@@ -84,6 +114,32 @@
       if (teamId) fetchTeamDetails(teamId);
       else document.getElementById('teamDetails').innerHTML = '';
     });
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const teamId = urlParams.get('teamId');
+        fetch(`/teams/${teamId}`)
+          .then(res => res.json())
+          .then(team => {
+          console.log('Team:', team);
+      // You can now use team.players, team.captain, team.viceCaptain
+      // Example: render players or pre-select radio buttons
+    })
+    .catch(err => {
+      console.error('Error fetching team:', err);
+    });
+
+    team.players.forEach(player => {
+  let roleBadge = '';
+  if (team.captain && player._id === team.captain._id) {
+    roleBadge = '<span class="badge badge-captain">C</span>';
+  } else if (team.viceCaptain && player._id === team.viceCaptain._id) {
+    roleBadge = '<span class="badge badge-vice">V</span>';
+  }
+
+  document.getElementById('player-list').innerHTML += `
+    <li>${roleBadge} ${player.name}</li>
+  `;
+});
 
     fetchTeams();
   </script>
