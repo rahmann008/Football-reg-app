@@ -115,8 +115,8 @@
       else document.getElementById('teamDetails').innerHTML = '';
     });
 
-      const urlParams = new URLSearchParams(window.location.search);
-      const teamId = urlParams.get('teamId');
+      //const urlParams = new URLSearchParams(window.location.search);
+      //const teamId = urlParams.get('teamId');
         fetch(`/teams/${teamId}`)
           .then(res => res.json())
           .then(team => {
