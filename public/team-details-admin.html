@@ -65,6 +65,8 @@
                   <th class="py-2 px-4 border">Position</th>
                   <th class="py-2 px-4 border">Mobile Number</th>
                   <th class="py-2 px-4 border">Actions</th>
+                  <th class="py-2 px-4 border">Captain</th>
+                  <th class="py-2 px-4 border">Vice-Captain</th>
                 </tr>
               </thead>
               <tbody>
@@ -73,6 +75,13 @@
                     <td class="py-2 px-4 border">${player.name}</td>
                     <td class="py-2 px-4 border">${player.position}</td>
                     <td class="py-2 px-4 border">${player.phone}</td>
+                    <td class="py-2 px-4 border">
+                      <input type="radio" name="captain" value="${player._id}" ${player.isCaptain ? 'checked' : ''}>
+                    </td>
+                    <td class="py-2 px-4 border">
+                      <input type="radio" name="viceCaptain" value="${player._id}" ${player.isViceCaptain ? 'checked' : ''}>
+                    </td>
+
                     <td class="py-2 px-4 border">
                       <button onclick="deletePlayer('${team._id}', '${player._id}')" class="bg-red-500 text-white py-1 px-2 rounded hover:bg-red-700 transition">Delete</button>
                     </td>

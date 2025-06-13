@@ -62,6 +62,11 @@
                     <td class="py-2 px-4 border">${player.name}</td>
                     <td class="py-2 px-4 border">${player.position}</td>
                     <td class="py-2 px-4 border">${player.phone}</td>
+                    <td class="py-2 px-4 border">
+                        ${player.isCaptain ? '<span class="bg-blue-500 text-white py-1 px-2 rounded">C</span>' : ''}
+                        ${player.isViceCaptain ? '<span class="bg-green-500 text-white py-1 px-2 rounded">V</span>' : ''}
+                    </td>
+
                   </tr>
                 `).join('')}
               </tbody>
