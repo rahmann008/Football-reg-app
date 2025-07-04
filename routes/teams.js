@@ -55,6 +55,31 @@ router.put('/:id', async (req, res) => {
 // Add player to team
 router.post('/:id/players', async (req, res) => {
   try {
+    const playerId = req.body.playerId;
+
+    // Check if player is already in any team
+    const existingTeam = await Team.findOne({ players: playerId });
+    if (existingTeam) {
+      return res.status(400).json({ error: 'Player is already assigned to another team.' });
+    }
+
+    const team = await Team.findById(req.params.id);
+    if (!team) {
+      return res.status(404).json({ error: 'Team not found.' });
+    }
+
+    team.players.push(playerId);
+    await team.save();
+
+    res.json(team);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
+/* router.post('/:id/players', async (req, res) => {
+  try {
     const player = await Player.findById(req.body.playerId);
     const team = await Team.findById(req.params.id);
     team.players.push(player);
@@ -63,7 +88,7 @@ router.post('/:id/players', async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}); */
 
 // Remove player from team
 router.delete('/:id/players/:playerId', async (req, res) => {
