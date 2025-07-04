@@ -147,5 +147,19 @@ router.put('/:id/roles', async (req, res) => {
   }
 });
 
+// available player
+router.get('/available-players', async (req, res) => {
+  try {
+    const assignedPlayers = await Team.aggregate([
+      { $unwind: "$players" },
+      { $group: { _id: null, allPlayers: { $addToSet: "$players" } } }
+    ]);
+    const assignedIds = assignedPlayers[0]?.allPlayers || [];
+    const availablePlayers = await Player.find({ _id: { $nin: assignedIds } });
+    res.json(availablePlayers);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 module.exports = router;
