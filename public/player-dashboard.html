@@ -50,8 +50,8 @@
             <th class="py-2 px-4 border cursor-pointer" onclick="sortTable(0)">Name</th>
             <th class="py-2 px-4 border cursor-pointer" onclick="sortTable(1)">Position</th>
             <th class="py-2 px-4 border cursor-pointer" onclick="sortTable(2)">Mobile Number</th>
-            <th class="py-2 px-4 border cursor-pointer" onclick="sortTable(3)">DOB</th>
-            <th class="py-2 px-4 border cursor-pointer" onclick="sortTable(4)">Age</th>
+           // <!-- <th class="py-2 px-4 border cursor-pointer" onclick="sortTable(3)">DOB</th>
+           // <th class="py-2 px-4 border cursor-pointer" onclick="sortTable(4)">Age</th> -->
             </tr>
           </thead>
           <tbody>
@@ -60,8 +60,8 @@
                 <td class="py-2 px-4 border">${player.name}</td>
                 <td class="py-2 px-4 border">${player.position}</td>
                 <td class="py-2 px-4 border">${player.phone}</td>
-                <td class="py-2 px-4 border">${player.dob}</td>
-                <td class="py-2 px-4 border">${calculateAge(player.dob)}</td>
+             //   <!-- <td class="py-2 px-4 border">${player.dob}</td>
+             //   <td class="py-2 px-4 border">${calculateAge(player.dob)}</td> -->
                 <td class="py-2 px-4 border">
                 <button onclick="deletePlayer('${player._id}')" class="bg-red-500 text-white py-1 px-2 rounded hover:bg-red-700 transition">Delete</button>
             </td> 
@@ -86,7 +86,7 @@
 }
 
 
-    function calculateAge(dob) {
+    /* function calculateAge(dob) {
       const birthDate = new Date(dob);
       const today = new Date();
       let age = today.getFullYear() - birthDate.getFullYear();
@@ -95,7 +95,7 @@
         age--;
       }
       return age;
-    }
+    } */
 
     function populatePositionFilter(players) {
       const positionFilter = document.getElementById('positionFilter');
