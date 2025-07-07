@@ -88,14 +88,24 @@
           `;
         }
 
-        teamDetails.innerHTML += `
+        /* teamDetails.innerHTML += `
           <div class="mt-4">
             <button onclick="editTeamName('${team._id}')" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition">Edit Team Name</button>
             <select id="playerSelect" class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2"></select>
             <button onclick="addPlayer('${team._id}')" class="bg-green-500 text-white py-2 px-4 rounded hover:bg-green-700 transition mt-2">Add Player</button>
           </div>
         `;
-        populatePlayerSelect();
+        populatePlayerSelect(); */
+
+        teamDetails.innerHTML += `
+  <div class="mt-4">
+    <button onclick="editTeamName('${team._id}')" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition">Edit Team Name</button>
+    <select id="playerSelect" class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2"></select>
+    <button onclick="addPlayer('${team._id}')" class="bg-green-500 text-white py-2 px-4 rounded hover:bg-green-700 transition mt-2">Add Player</button>
+  </div>
+`;
+loadAvailablePlayers(); // ✅ Use this instead
+
       } catch (err) {
         console.error('Error fetching team details:', err);
         document.getElementById('teamDetails').innerHTML = '<p>Error fetching team details.</p>';
