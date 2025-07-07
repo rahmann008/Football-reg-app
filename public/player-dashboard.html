@@ -1,27 +1,27 @@
 
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Player Details</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Player Details</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
 </head>
-<body class="bg-[#f9fcf8] min-h-screen flex flex-col justify-center items-center">
-  <div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg w-full max-w-6xl">
-    <h1 class="text-4xl font-bold text-[#111b0e]">Player Details</h1>
-    <input type="text" id="searchInput" placeholder="Search by name" class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2">
-    <select id="positionFilter" class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2">
-      <option value="">Filter by position</option>
-    </select>
-    <button id="downloadCSV" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition mt-2">Download CSV</button>
-    <button id="downloadExcel" class="bg-green-500 text-white py-2 px-4 rounded hover:bg-green-700 transition mt-2">Download Excel</button>
-    <button id="downloadPDF" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700 transition mt-2">Download PDF</button>
-    <div id="playerDetails" class="mt-4"></div>
-  </div>
-
-  <script>
+<body class="bg-[#f9fcf8] min-h-screen flex flex-col justify-center items-center"><button class="download-button" onclick="downloadExcel()">Download Excel</button>
+<div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg w-full max-w-6xl">
+<h1 class="text-4xl font-bold text-[#111b0e]">Player Details</h1>
+<input class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2" id="searchInput" placeholder="Search by name" type="text"/>
+<select class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2" id="positionFilter">
+<option value="">Filter by position</option>
+</select>
+<button class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition mt-2" id="downloadCSV">Download CSV</button>
+<button class="bg-green-500 text-white py-2 px-4 rounded hover:bg-green-700 transition mt-2" id="downloadExcel">Download Excel</button>
+<button class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700 transition mt-2" id="downloadPDF">Download PDF</button>
+<div class="mt-4" id="playerDetails"></div>
+</div>
+<script>
    // let players = [];
     async function fetchPlayers() {
       try {
@@ -171,7 +171,6 @@
   
     fetchPlayers();
   </script>
-  
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
   document.getElementById('downloadPDF').addEventListener('click', function () {
@@ -179,6 +178,11 @@
     html2pdf().from(element).save('players.pdf');
   });
 </script>
-
-</body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script>
+function downloadExcel() {
+    var table = document.querySelector("table");
+    var wb = XLSX.utils.table_to_book(table, {sheet: "Players"});
+    XLSX.writeFile(wb, "players.xlsx");
+}
+</script></body>
 </html>
