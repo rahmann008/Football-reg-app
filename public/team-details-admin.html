@@ -311,11 +311,9 @@ async function updateViceCaptain(teamId, playerId) {
 }
 
 
-    fetchTeams();
-  </script>
-</div>
-<script>
-  async function loadAvailablePlayers() {
+    
+
+ async function loadAvailablePlayers() {
     try {
       const response = await fetch('https://football-tournament-api.onrender.com/api/teams/available-players');
       const players = await response.json();
@@ -341,6 +339,8 @@ async function updateViceCaptain(teamId, playerId) {
       });
     }
   });
+
+  fetchTeams();
 </script>
 </body>
 </html>
