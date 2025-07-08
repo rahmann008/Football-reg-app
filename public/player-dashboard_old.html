@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Player Details</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+</head>
+<body class="bg-[#f9fcf8] min-h-screen flex flex-col justify-center items-center"><button class="download-button" onclick="downloadExcel()">Download Excel</button>
+<div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg w-full max-w-6xl">
+<h1 class="text-4xl font-bold text-[#111b0e]">Player Details</h1>
+<input class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2" id="searchInput" placeholder="Search by name" type="text"/>
+<select class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2" id="positionFilter">
+<option value="">Filter by position</option>
+</select>
+<button class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition mt-2" id="downloadCSV">Download CSV</button>
+<button class="bg-green-500 text-white py-2 px-4 rounded hover:bg-green-700 transition mt-2" id="downloadExcel">Download Excel</button>
+<button class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700 transition mt-2" id="downloadPDF">Download PDF</button>
+<div class="mt-4" id="playerDetails"></div>
+</div>
+<script>
+   // let players = [];
+    async function fetchPlayers() {
+      try {
+        const response = await fetch('https://football-tournament-api.onrender.com/api/players');
+        const players = await response.json();
+        const playerDetails = document.getElementById('playerDetails');
+        if (!Array.isArray(players) || players.length === 0) {
+          playerDetails.innerHTML = '<p>No players available.</p>';
+          return;
+        }
+        displayPlayers(players);
+        populatePositionFilter(players);
+      } catch (err) {
+        console.error('Error fetching players:', err);
+        document.getElementById('playerDetails').innerHTML = '<p>Error fetching players.</p>';
+      }
+    }
+
+    function displayPlayers(players) {
+      const playerDetails = document.getElementById('playerDetails');
+      playerDetails.innerHTML = `
+        <table class="min-w-full bg-white mt-4 border">
+          <thead>
+        
+            <tr class="bg-gray-100">
+            <th class="py-2 px-4 border cursor-pointer" onclick="sortTable(0)">Name</th>
+            <th class="py-2 px-4 border cursor-pointer" onclick="sortTable(1)">Position</th>
+            <th class="py-2 px-4 border cursor-pointer" onclick="sortTable(2)">Mobile Number</th>
+            <th class="py-2 px-4 border cursor-pointer" onclick="sortTable(3)">DOB</th>
+            <th class="py-2 px-4 border cursor-pointer" onclick="sortTable(4)">Age</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${players.map(player => `
+              <tr>
+                <td class="py-2 px-4 border">${player.name}</td>
+                <td class="py-2 px-4 border">${player.position}</td>
+                <td class="py-2 px-4 border">${player.phone}</td>
+                <td class="py-2 px-4 border">${player.dob}</td>
+                <td class="py-2 px-4 border">${calculateAge(player.dob)}</td>
+                <td class="py-2 px-4 border">
+                <button onclick="deletePlayer('${player._id}')" class="bg-red-500 text-white py-1 px-2 rounded hover:bg-red-700 transition">Delete</button>
+            </td> 
+                </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function sortTable(columnIndex) {
+  const table = document.querySelector("#playerDetails table");
+  const rows = Array.from(table.querySelectorAll("tbody tr"));
+  const sortedRows = rows.sort((a, b) => {
+    const aText = a.children[columnIndex].textContent.trim().toLowerCase();
+    const bText = b.children[columnIndex].textContent.trim().toLowerCase();
+    return aText.localeCompare(bText, undefined, { numeric: true });
+  });
+  const tbody = table.querySelector("tbody");
+  tbody.innerHTML = "";
+  sortedRows.forEach(row => tbody.appendChild(row));
+}
+
+
+     function calculateAge(dob) {
+      const birthDate = new Date(dob);
+      const today = new Date();
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+      return age;
+    } 
+
+    function populatePositionFilter(players) {
+      const positionFilter = document.getElementById('positionFilter');
+      const positions = [...new Set(players.map(player => player.position))];
+      positions.forEach(position => {
+        const option = document.createElement('option');
+        option.value = position;
+        option.textContent = position;
+        positionFilter.appendChild(option);
+      });
+    }
+
+    document.getElementById('searchInput').addEventListener('input', function () {
+      const searchTerm = this.value.toLowerCase();
+      const filteredPlayers = players.filter(player => player.name.toLowerCase().includes(searchTerm));
+      displayPlayers(filteredPlayers);
+    });
+
+    document.getElementById('positionFilter').addEventListener('change', function () {
+      const selectedPosition = this.value;
+      const filteredPlayers = selectedPosition ? players.filter(player => player.position === selectedPosition) : players;
+      displayPlayers(filteredPlayers);
+    });
+
+    document.getElementById('downloadCSV').addEventListener('click', function () {
+      const csvContent = "data:text/csv;charset=utf-8," + [
+        ["Name", "Position", "Mobile Number", "DOB", "Age"],
+        ...players.map(player => [player.name, player.position, player.phone, player.dob, calculateAge(player.dob)])
+      ].map(e => e.join(",")).join("");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", "players.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    document.getElementById('downloadExcel').addEventListener('click', function () {
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(players.map(player => ({
+        Name: player.name,
+        Position: player.position,
+        "Mobile Number": player.phone,
+        DOB: player.dob,
+        Age: calculateAge(player.dob)
+      })));
+      XLSX.utils.book_append_sheet(wb, ws, "Players");
+      XLSX.writeFile(wb, "players.xlsx");
+    });
+    async function deletePlayer(playerId) {
+      if (!confirm('Are you sure you want to delete this player?')) return;
+      try {
+        const response = await fetch(`https://football-tournament-api.onrender.com/api/players/${playerId}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            'is-admin': localStorage.getItem('isAdmin'),
+            'is-super-admin': localStorage.getItem('isSuperAdmin')
+          }
+        });
+        if (response.ok) {
+          alert('Player deleted successfully.');
+          fetchPlayers();
+        } else {
+          alert('Error deleting player.');
+        }
+      } catch (err) {
+        console.error('Error deleting player:', err);
+        alert('Error deleting player.');
+      }
+    }
+  
+    fetchPlayers();
+  </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+  document.getElementById('downloadPDF').addEventListener('click', function () {
+    const element = document.getElementById('playerDetails');
+    html2pdf().from(element).save('players.pdf');
+  });
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script>
+function downloadExcel() {
+    var table = document.querySelector("table");
+    var wb = XLSX.utils.table_to_book(table, {sheet: "Players"});
+    XLSX.writeFile(wb, "players.xlsx");
+}
+</script></body>
+</html>
