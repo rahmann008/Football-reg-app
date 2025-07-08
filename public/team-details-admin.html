@@ -1,27 +1,29 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Team Details</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Team Details</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 </head>
 <body class="bg-[#f9fcf8] min-h-screen flex flex-col justify-center items-center">
-<div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg w-full max-w-6xl">
-<h1 class="text-4xl font-bold text-[#111b0e]">Team Details</h1>
-<select class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2" id="teamSelect">
-<option value="">Select a team</option>
-</select>
-<button class="bg-green-500 text-white py-2 px-4 rounded hover:bg-green-700 transition mt-2" id="addTeamBtn">Add Team</button>
-<div class="mt-4" id="teamDetails"></div>
-<button class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700 transition mt-2" id="deleteTeamBtn">Delete Team</button>
-<div class="hidden mt-4" id="deleteTeamSection">
-  <select class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2" id="deleteTeamSelect">
+  <div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg w-full max-w-6xl">
+    <h1 class="text-4xl font-bold text-[#111b0e]">Team Details</h1>
+    <select id="teamSelect" class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2">
+      <option value="">Select a team</option>
+    </select>
+    <button id="addTeamBtn" class="bg-green-500 text-white py-2 px-4 rounded hover:bg-green-700 transition mt-2">Add Team</button>
+    <div id="teamDetails" class="mt-4"></div>
+    
+<button id="deleteTeamBtn" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700 transition mt-2">Delete Team</button>
+<div id="deleteTeamSection" class="hidden mt-4">
+  <select id="deleteTeamSelect" class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2">
     <option value="">Select a team to delete</option>
   </select>
-  <button class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700 transition mt-2" id="confirmDeleteTeamBtn">Confirm Delete</button>
+  <button id="confirmDeleteTeamBtn" class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700 transition mt-2">Confirm Delete</button>
 </div>
+
+
 <script>
   async function fetchTeams() {
       try {
@@ -89,21 +91,20 @@
         }
 
         teamDetails.innerHTML += `
-  <div class="mt-4">
-    <button onclick="editTeamName('${team._id}')" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition">Edit Team Name</button>
-    <select id="playerSelect" class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2"></select>
-    <button onclick="addPlayer('${team._id}')" class="bg-green-500 text-white py-2 px-4 rounded hover:bg-green-700 transition mt-2">Add Player</button>
-  </div>
-`;
-loadAvailablePlayers(); // ✅ Use this instead
-
+          <div class="mt-4">
+            <button onclick="editTeamName('${team._id}')" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition">Edit Team Name</button>
+            <select id="playerSelect" class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2"></select>
+            <button onclick="addPlayer('${team._id}')" class="bg-green-500 text-white py-2 px-4 rounded hover:bg-green-700 transition mt-2">Add Player</button>
+          </div>
+        `;
+        populatePlayerSelect();
       } catch (err) {
         console.error('Error fetching team details:', err);
         document.getElementById('teamDetails').innerHTML = '<p>Error fetching team details.</p>';
       }
     }
 
-  /*   async function populatePlayerSelect() {
+    async function populatePlayerSelect() {
       try {
         const response = await fetch('https://football-tournament-api.onrender.com/api/players');
         const players = await response.json();
@@ -118,7 +119,7 @@ loadAvailablePlayers(); // ✅ Use this instead
       } catch (err) {
         console.error('Error fetching players:', err);
       }
-    } */
+    }
 
     async function editTeamName(teamId) {
       const newName = prompt('Enter new team name:');
@@ -300,38 +301,253 @@ async function updateViceCaptain(teamId, playerId) {
     console.error('Error updating vice-captain:', err);
   }
 }
-  fetchTeams();
-
-    
-
- async function loadAvailablePlayers() {
-    try {
-      const response = await fetch('https://football-tournament-api.onrender.com/api/teams/available-players');
-      const players = await response.json();
-      const dropdown = document.getElementById('playerSelect');
-      dropdown.innerHTML = '<option value="">Select a player</option>'; // Reset
-
-      players.forEach(player => {
-        const option = document.createElement('option');
-        option.value = player._id;
-        option.textContent = player.name;
-        dropdown.appendChild(option);
-      });
-    } catch (err) {
-      console.error('Error loading available players:', err);
-    }
-  }
-
-  document.addEventListener('DOMContentLoaded', function () {
-    const teamSelect = document.getElementById('teamSelect');
-    if (teamSelect) {
-      teamSelect.addEventListener('change', function () {
-        loadAvailablePlayers();
-      });
-    }
-  });
 
 
-</script>
+    fetchTeams();
+  </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Team Details</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+</head>
+<body class="bg-[#f9fcf8] min-h-screen flex flex-col justify-center items-center">
+  <div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg w-full max-w-6xl">
+    <h1 class="text-4xl font-bold text-[#111b0e]">Team Details</h1>
+    <select id="teamSelect" class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2">
+      <option value="">Select a team</option>
+    </select>
+    <button id="addTeamBtn" class="hidden bg-green-500 text-white py-2 px-4 rounded hover:bg-green-700 transition mt-2">Add Team</button>
+    <div id="teamDetails" class="mt-4"></div>
+  </div>
+
+  <script>
+
+    /*const urlParams = new URLSearchParams(window.location.search);
+    const role = urlParams.get('role'); */
+    const isAdmin = 'admin' || 'superadmin';
+    const isSuperAdmin = 'superadmin'; 
+
+
+    async function fetchTeams() {
+      try {
+        const response = await fetch('https://football-tournament-api.onrender.com/api/teams');
+        const teams = await response.json();
+        const teamSelect = document.getElementById('teamSelect');
+        teamSelect.innerHTML = '<option value="">Select a team</option>';
+        if (!Array.isArray(teams) || teams.length === 0) {
+          document.getElementById('teamDetails').innerHTML = '<p>No teams available.</p>';
+          return;
+        }
+        teams.forEach(team => {
+          const option = document.createElement('option');
+          option.value = team._id;
+          option.textContent = team.name;
+          teamSelect.appendChild(option);
+        });
+        if (isAdmin || isSuperAdmin) {
+          document.getElementById('addTeamBtn').classList.remove('hidden');
+        }
+      } catch (err) {
+        console.error('Error fetching teams:', err);
+        document.getElementById('teamDetails').innerHTML = '<p>Error fetching teams.</p>';
+      }
+    }
+
+    async function fetchTeamDetails(teamId) {
+      try {
+        const response = await fetch(`https://football-tournament-api.onrender.com/api/teams/${teamId}`);
+        const team = await response.json();
+        const teamDetails = document.getElementById('teamDetails');
+        teamDetails.innerHTML = `<h2 class="text-2xl font-bold">${team.name}</h2>`;
+        if (!team.players || team.players.length === 0) {
+          teamDetails.innerHTML += `<p>No players found for this team.</p>`;
+        } else {
+          teamDetails.innerHTML += `
+            <table class="min-w-full bg-white mt-4 border">
+              <thead>
+                <tr class="bg-gray-100">
+                  <th class="py-2 px-4 border">Name</th>
+                  <th class="py-2 px-4 border">Position</th>
+                  <th class="py-2 px-4 border">Mobile Number</th>
+                 <th class="py-2 px-4 border">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${team.players.map(player => `
+                  <tr>
+                    <td class="py-2 px-4 border">${player.name}</td>
+                    <td class="py-2 px-4 border">${player.position}</td>
+                    <td class="py-2 px-4 border">${player.phone}</td>
+                    <td class="py-2 px-4 border"><button onclick="deletePlayer('${team._id}', '${player._id}')" class="bg-red-500 text-white py-1 px-2 rounded hover:bg-red-700 transition">Delete</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        }
+        if (isAdmin || isSuperAdmin) {
+          teamDetails.innerHTML += `
+            <div class="mt-4">
+              <button onclick="editTeamName('${team._id}')" class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition">Edit Team Name</button>
+              <select id="playerSelect" class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2"></select>
+              <button onclick="addPlayer('${team._id}')" class="bg-green-500 text-white py-2 px-4 rounded hover:bg-green-700 transition mt-2">Add Player</button>
+            </div>
+          `;
+          populatePlayerSelect();
+        }
+      } catch (err) {
+        console.error('Error fetching team details:', err);
+        document.getElementById('teamDetails').innerHTML = '<p>Error fetching team details.</p>';
+      }
+    }
+
+    async function populatePlayerSelect() {
+      try {
+        const response = await fetch('https://football-tournament-api.onrender.com/api/players');
+        const players = await response.json();
+        const playerSelect = document.getElementById('playerSelect');
+        playerSelect.innerHTML = '<option value="">Select a player</option>';
+        players.forEach(player => {
+          const option = document.createElement('option');
+          option.value = player._id;
+          option.textContent = player.name;
+          playerSelect.appendChild(option);
+        });
+      } catch (err) {
+        console.error('Error fetching players:', err);
+      }
+    }
+
+    async function editTeamName(teamId) {
+      const newName = prompt('Enter new team name:');
+      if (!newName) return;
+      try {
+        const response = await fetch(`https://football-tournament-api.onrender.com/api/teams/${teamId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'is-admin': localStorage.getItem('isAdmin'),
+            'is-super-admin': localStorage.getItem('isSuperAdmin')
+          },
+          body: JSON.stringify({ name: newName })
+        });
+        if (response.ok) fetchTeamDetails(teamId);
+      } catch (err) {
+        console.error('Error editing team name:', err);
+      }
+    }
+
+    async function addPlayer(teamId) {
+      const playerId = document.getElementById('playerSelect').value;
+      if (!playerId) return;
+      try {
+        const response = await fetch(`https://football-tournament-api.onrender.com/api/teams/${teamId}/players`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'is-admin': localStorage.getItem('isAdmin'),
+            'is-super-admin': localStorage.getItem('isSuperAdmin')
+          },
+          body: JSON.stringify({ playerId })
+        });
+        if (response.ok) fetchTeamDetails(teamId);
+      } catch (err) {
+        console.error('Error adding player:', err);
+      }
+    }
+
+    async function deletePlayer(teamId, playerId) {
+      if (!confirm('Are you sure you want to delete this player?')) return;
+      try {
+        const response = await fetch(`https://football-tournament-api.onrender.com/api/teams/${teamId}/players/${playerId}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            'is-admin': localStorage.getItem('isAdmin'),
+            'is-super-admin': localStorage.getItem('isSuperAdmin')
+          }
+        });
+        if (response.ok) fetchTeamDetails(teamId);
+      } catch (err) {
+        console.error('Error deleting player:', err);
+      }
+    }
+
+    document.getElementById('teamSelect').addEventListener('change', function () {
+      const teamId = this.value;
+      if (teamId) fetchTeamDetails(teamId);
+      else document.getElementById('teamDetails').innerHTML = '';
+    });
+
+    document.getElementById('addTeamBtn').addEventListener('click', async function () {
+      const teamName = prompt('Enter new team name:');
+      if (!teamName) return;
+      try {
+        const response = await fetch('https://football-tournament-api.onrender.com/api/teams', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'is-admin': localStorage.getItem('isAdmin'),
+            'is-super-admin': localStorage.getItem('isSuperAdmin')
+          },
+          body: JSON.stringify({ name: teamName })
+        });
+        if (response.ok) fetchTeams();
+      } catch (err) {
+        console.error('Error adding team:', err);
+      }
+    });
+
+    fetchTeams();
+  </script>
+</body>
+</html>
+ -->
