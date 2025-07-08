@@ -20,7 +20,7 @@ app.use('/api/photos', require('./routes/photos'));
 app.use('/api/signup', require('./routes/signup'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/teams', require('./routes/teams'));
-app.use('/teams', teamRoutes);
+app.use('/api/teams', teamRoutes);
 
 
 

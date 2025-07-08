@@ -3,6 +3,68 @@ const router = express.Router();
 const Team = require('../models/Team');
 const Player = require('../models/Player');
 
+// available player
+router.get('/available-players', async (req, res) => {
+  try {
+    // Step 1: Aggregate all assigned player IDs from teams
+    const assignedPlayers = await Team.aggregate([
+      { $unwind: "$players" },
+      { $group: { _id: null, allPlayers: { $addToSet: "$players" } } }
+    ]);
+
+    // Step 2: Extract assigned IDs safely
+    const assignedIds = Array.isArray(assignedPlayers) && assignedPlayers.length > 0
+      ? assignedPlayers[0].allPlayers
+      : [];
+
+    // Step 3: Validate assignedIds content
+    if (!Array.isArray(assignedIds)) {
+      console.warn("assignedIds is not an array:", assignedIds);
+      return res.status(500).json({ error: "Unexpected data format for assigned player IDs." });
+    }
+
+    // Step 4: Fetch unassigned players
+    const availablePlayers = await Player.find({ _id: { $nin: assignedIds } });
+
+    // Step 5: Final fallback if no players found
+    if (!availablePlayers || availablePlayers.length === 0) {
+      console.warn("No available players found.");
+    }
+
+    res.json(availablePlayers);
+  } catch (err) {
+    console.error("Error in /available-players route:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
+/* router.get('/available-players', async (req, res) => {
+  try {
+    const assignedPlayers = await Team.aggregate([
+      { $unwind: "$players" },
+      { $group: { _id: null, allPlayers: { $addToSet: "$players" } } }
+    ]);
+    const assignedIds = assignedPlayers[0]?.allPlayers || [];
+    const availablePlayers = await Player.find({ _id: { $nin: assignedIds } });
+    res.json(availablePlayers);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}); */
+
+
+// GET team by ID with safe check
+router.get('/:id', async (req, res) => {
+  try {
+    const team = await Team.findById(req.params.id).populate('players');
+    if (!team) return res.status(404).json({ error: 'Team not found' });
+    res.json(team);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Get team details
 router.get('/:id', async (req, res) => {
   try {
@@ -138,65 +200,5 @@ router.put('/:id/roles', async (req, res) => {
   }
 });
 
-// available player
-router.get('/available-players', async (req, res) => {
-  try {
-    // Step 1: Aggregate all assigned player IDs from teams
-    const assignedPlayers = await Team.aggregate([
-      { $unwind: "$players" },
-      { $group: { _id: null, allPlayers: { $addToSet: "$players" } } }
-    ]);
 
-    // Step 2: Extract assigned IDs safely
-    const assignedIds = Array.isArray(assignedPlayers) && assignedPlayers.length > 0
-      ? assignedPlayers[0].allPlayers
-      : [];
-
-    // Step 3: Validate assignedIds content
-    if (!Array.isArray(assignedIds)) {
-      console.warn("assignedIds is not an array:", assignedIds);
-      return res.status(500).json({ error: "Unexpected data format for assigned player IDs." });
-    }
-
-    // Step 4: Fetch unassigned players
-    const availablePlayers = await Player.find({ _id: { $nin: assignedIds } });
-
-    // Step 5: Final fallback if no players found
-    if (!availablePlayers || availablePlayers.length === 0) {
-      console.warn("No available players found.");
-    }
-
-    res.json(availablePlayers);
-  } catch (err) {
-    console.error("Error in /available-players route:", err);
-    res.status(500).json({ error: err.message });
-  }
-});
-
-
-/* router.get('/available-players', async (req, res) => {
-  try {
-    const assignedPlayers = await Team.aggregate([
-      { $unwind: "$players" },
-      { $group: { _id: null, allPlayers: { $addToSet: "$players" } } }
-    ]);
-    const assignedIds = assignedPlayers[0]?.allPlayers || [];
-    const availablePlayers = await Player.find({ _id: { $nin: assignedIds } });
-    res.json(availablePlayers);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-}); */
-
-
-// GET team by ID with safe check
-router.get('/:id', async (req, res) => {
-  try {
-    const team = await Team.findById(req.params.id).populate('players');
-    if (!team) return res.status(404).json({ error: 'Team not found' });
-    res.json(team);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
 module.exports = router;
