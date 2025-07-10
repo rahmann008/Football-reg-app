@@ -66,24 +66,9 @@
                   <th class="py-2 px-4 border">Vice-Captain</th>
                 </tr>
               </thead>
-              <tbody>
-                ${team.players.map(player => `
-                  <tr>
-                    <td class="py-2 px-4 border">${player.name}</td>
-                    <td class="py-2 px-4 border">${player.position}</td>
-                    <td class="py-2 px-4 border">${player.phone}</td>
-                    <td class="py-2 px-4 border">
-                     <input type="radio" name="captain" value="${player._id}" onchange="updateCaptain('${team._id}', '${player._id}')">
-                    </td>
-                    <td class="py-2 px-4 border">
-                      <input type="radio" name="viceCaptain" value="${player._id}" onchange="updateViceCaptain('${team._id}', '${player._id}')">
-                    </td>
-                    <td class="py-2 px-4 border">
-                      <button onclick="deletePlayer('${team._id}', '${player._id}')" class="bg-red-500 text-white py-1 px-2 rounded hover:bg-red-700 transition">Delete</button>
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
+              <tbody id="playerTableBody">
+<!-- Player rows will be dynamically inserted here -->
+</tbody>
             </table>
           `;
         }
@@ -332,5 +317,5 @@ async function updateViceCaptain(teamId, playerId) {
     }
   });
 </script>
-<table border="1" class="team-player-table"><thead><tr><th>Player Name</th><th>Position</th><th>Captain</th><th>Vice Captain</th><th>Remove</th></tr></thead><tbody><tr><td>John Doe</td><td>Forward</td><td><input name="captain" type="radio"/></td><td><input name="vice_captain" type="radio"/></td><td><button>Remove</button></td></tr></tbody></table></body>
+</body>
 </html>
