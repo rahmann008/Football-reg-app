@@ -112,7 +112,7 @@ document.getElementById('positionFilter').addEventListener('change', function ()
   displayPlayers(filteredPlayers);
 });
 
-/* document.getElementById('downloadCSV').addEventListener('click', function () {
+ document.getElementById('downloadCSV').addEventListener('click', function () {
   const csvContent = "data:text/csv;charset=utf-8," + [
     ["Name", "Position", "Mobile Number"],
     ...players.map(player => [player.name, player.position, player.phone])
@@ -146,9 +146,9 @@ document.getElementById('downloadPDF').addEventListener('click', function () {
   const container = document.createElement("div");
   container.appendChild(tableClone);
   html2pdf().from(container).save('players.pdf');
-}); */
+}); 
 
-document.getElementById('downloadCSV').addEventListener('click', function () {
+/* document.getElementById('downloadCSV').addEventListener('click', function () {
   const csvContent = "data:text/csv;charset=utf-8," + [
     ["Name", "Position", "Mobile Number", "DOB", "Age"],
     ...players.map(player => [
@@ -213,7 +213,7 @@ document.getElementById('downloadPDF').addEventListener('click', function () {
   const container = document.createElement("div");
   container.appendChild(table);
   html2pdf().from(container).save("players.pdf");
-});
+}); */
 
 
 
