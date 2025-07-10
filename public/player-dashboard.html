@@ -74,7 +74,7 @@ function displayPlayers(players) {
             <td class="py-2 px-4 border">${player.name}</td>
             <td class="py-2 px-4 border">${player.position}</td>
             <td class="py-2 px-4 border">${player.phone}</td>
-            <td class="py-2 px-4 border">${player.dob || ""}</td>
+            <td class="py-2 px-4 border">${player.dob ? player.dob.split('T')[0] : ""}</td>
             <td class="py-2 px-4 border">${player.dob ? calculateAge(player.dob) : ""}</td>
             <td class="py-2 px-4 border">
               <button onclick="deletePlayer('${player._id}')" class="bg-red-500 text-white py-1 px-2 rounded hover:bg-red-700 transition">Delete</button>
