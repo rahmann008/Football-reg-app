@@ -11,17 +11,15 @@
 </head>
 <body class="bg-[#f9fcf8] min-h-screen flex flex-col justify-center items-center">
 <div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg w-full max-w-6xl">
-  <h1 class="text-4xl font-bold text-[#111b0e]">Player Details</h1>
-  <input class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2" id="searchInput" placeholder="Search by name" type="text"/>
-  <select class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2" id="positionFilter">
-    <option value="">Filter by position</option>
-  </select>
-  <div class="flex justify-center space-x-4 mt-2">
-    <button class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition" id="downloadCSV">Download CSV</button>
-    <button class="bg-green-500 text-white py-2 px-4 rounded hover:bg-green-700 transition" onclick="downloadExcel()">Download Excel</button>
-    <button class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700 transition" id="downloadPDF">Download PDF</button>
-  </div>
-  <div class="mt-4" id="playerDetails"></div>
+<h1 class="text-4xl font-bold text-[#111b0e]">Player Details</h1>
+<input class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2" id="searchInput" placeholder="Search by name" type="text"/>
+<select class="bg-gray-200 text-[#111b0e] py-2 px-4 rounded mt-2" id="positionFilter">
+<option value="">Filter by position</option>
+</select>
+<button class="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition mt-2" id="downloadCSV">Download CSV</button>
+<button class="bg-green-500 text-white py-2 px-4 rounded hover:bg-green-700 transition mt-2" id="downloadExcel">Download Excel</button>
+<button class="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-700 transition mt-2" id="downloadPDF">Download PDF</button>
+<div class="mt-4" id="playerDetails"></div>
 </div>
 
 <script>
@@ -44,6 +42,18 @@ async function fetchPlayers() {
   }
 }
 
+function calculateAge(dob) {
+  if (!dob) return "";
+  const birthDate = new Date(dob);
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const monthDiff = today.getMonth() - birthDate.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+    age--;
+  }
+  return age;
+}
+
 function displayPlayers(players) {
   const playerDetails = document.getElementById('playerDetails');
   playerDetails.innerHTML = `
@@ -54,7 +64,7 @@ function displayPlayers(players) {
           <th class="py-2 px-4 border cursor-pointer" onclick="sortTable(1)">Position</th>
           <th class="py-2 px-4 border cursor-pointer" onclick="sortTable(2)">Mobile Number</th>
           <th class="py-2 px-4 border cursor-pointer">DOB</th>
-          <th class="py-2 px-4 border cursor-pointer">Age</th>
+          <th class="py-2 px-4 border cursor-pointer">Age</th>
           <th class="py-2 px-4 border">Action</th>
         </tr>
       </thead>
@@ -64,8 +74,8 @@ function displayPlayers(players) {
             <td class="py-2 px-4 border">${player.name}</td>
             <td class="py-2 px-4 border">${player.position}</td>
             <td class="py-2 px-4 border">${player.phone}</td>
-            <td class="py-2 px-4 border">${player.dob || ''}</td>
-            <td class="py-2 px-4 border">${player.dob ? calculateAge(player.dob) : ''}</td>
+            <td class="py-2 px-4 border">${player.dob || ""}</td>
+            <td class="py-2 px-4 border">${player.dob ? calculateAge(player.dob) : ""}</td>
             <td class="py-2 px-4 border">
               <button onclick="deletePlayer('${player._id}')" class="bg-red-500 text-white py-1 px-2 rounded hover:bg-red-700 transition">Delete</button>
             </td>
@@ -112,43 +122,7 @@ document.getElementById('positionFilter').addEventListener('change', function ()
   displayPlayers(filteredPlayers);
 });
 
- document.getElementById('downloadCSV').addEventListener('click', function () {
-  const csvContent = "data:text/csv;charset=utf-8," + [
-    ["Name", "Position", "Mobile Number"],
-    ...players.map(player => [player.name, player.position, player.phone])
-  ].map(e => e.join(",")).join("\n");
-  const encodedUri = encodeURI(csvContent);
-  const link = document.createElement("a");
-  link.setAttribute("href", encodedUri);
-  link.setAttribute("download", "players.csv");
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-});
-
-function downloadExcel() {
-  const wb = XLSX.utils.book_new();
-  const ws = XLSX.utils.json_to_sheet(players.map(player => ({
-    Name: player.name,
-    Position: player.position,
-    "Mobile Number": player.phone
-  })));
-  XLSX.utils.book_append_sheet(wb, ws, "Players");
-  XLSX.writeFile(wb, "players.xlsx");
-}
-
-document.getElementById('downloadPDF').addEventListener('click', function () {
-  const tableClone = document.querySelector("#playerDetails table").cloneNode(true);
-  // Remove the last column (Delete button)
-  Array.from(tableClone.querySelectorAll("tr")).forEach(row => {
-    row.removeChild(row.lastElementChild);
-  });
-  const container = document.createElement("div");
-  container.appendChild(tableClone);
-  html2pdf().from(container).save('players.pdf');
-}); 
-
-/* document.getElementById('downloadCSV').addEventListener('click', function () {
+document.getElementById('downloadCSV').addEventListener('click', function () {
   const csvContent = "data:text/csv;charset=utf-8," + [
     ["Name", "Position", "Mobile Number", "DOB", "Age"],
     ...players.map(player => [
@@ -168,54 +142,43 @@ document.getElementById('downloadPDF').addEventListener('click', function () {
   document.body.removeChild(link);
 });
 
-
-
 document.getElementById('downloadExcel').addEventListener('click', function () {
-  const wb = XLSX.utils.book_new();
-  const data = players.map(player => ({
-    Name: player.name,
-    Position: player.position,
-    "Mobile Number": player.phone,
-    DOB: player.dob || "",
-    Age: player.dob ? calculateAge(player.dob) : ""
-  }));
-
-  const ws = XLSX.utils.json_to_sheet(data);
-  XLSX.utils.book_append_sheet(wb, ws, "Players");
-  XLSX.writeFile(wb, "players.xlsx");
+  const wb = XLSX.utils.book_new();
+  const data = players.map(player => ({
+    Name: player.name,
+    Position: player.position,
+    "Mobile Number": player.phone,
+    DOB: player.dob || "",
+    Age: player.dob ? calculateAge(player.dob) : ""
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  XLSX.utils.book_append_sheet(wb, ws, "Players");
+  XLSX.writeFile(wb, "players.xlsx");
 });
 
- //---
-
- //### 🧾 **PDF Download Function**
-//###Replace your existing PDF download code with this:
-
-//###```javascript
 document.getElementById('downloadPDF').addEventListener('click', function () {
-  const table = document.createElement("table");
-  table.border = "1";
-  const header = table.insertRow();
-  ["Name", "Position", "Mobile Number", "DOB", "Age"].forEach(text => {
-    const cell = header.insertCell();
-    cell.textContent = text;
-    cell.style.fontWeight = "bold";
-  });
+  const table = document.createElement("table");
+  table.border = "1";
+  const header = table.insertRow();
+  ["Name", "Position", "Mobile Number", "DOB", "Age"].forEach(text => {
+    const cell = header.insertCell();
+    cell.textContent = text;
+    cell.style.fontWeight = "bold";
+  });
 
-  players.forEach(player => {
-    const row = table.insertRow();
-    row.insertCell().textContent = player.name;
-    row.insertCell().textContent = player.position;
-    row.insertCell().textContent = player.phone;
-    row.insertCell().textContent = player.dob || "";
-    row.insertCell().textContent = player.dob ? calculateAge(player.dob) : "";
-  });
+  players.forEach(player => {
+    const row = table.insertRow();
+    row.insertCell().textContent = player.name;
+    row.insertCell().textContent = player.position;
+    row.insertCell().textContent = player.phone;
+    row.insertCell().textContent = player.dob || "";
+    row.insertCell().textContent = player.dob ? calculateAge(player.dob) : "";
+  });
 
-  const container = document.createElement("div");
-  container.appendChild(table);
-  html2pdf().from(container).save("players.pdf");
-}); */
-
-
+  const container = document.createElement("div");
+  container.appendChild(table);
+  html2pdf().from(container).save("players.pdf");
+});
 
 async function deletePlayer(playerId) {
   if (!confirm('Are you sure you want to delete this player?')) return;
