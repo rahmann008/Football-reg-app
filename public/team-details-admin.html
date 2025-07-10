@@ -66,9 +66,24 @@
                   <th class="py-2 px-4 border">Vice-Captain</th>
                 </tr>
               </thead>
-              <tbody id="playerTableBody">
-<!-- Player rows will be dynamically inserted here -->
-</tbody>
+              <tbody>
+                ${team.players.map(player => `
+                  <tr>
+                    <td class="py-2 px-4 border">${player.name}</td>
+                    <td class="py-2 px-4 border">${player.position}</td>
+                    <td class="py-2 px-4 border">${player.phone}</td>
+                    <td class="py-2 px-4 border">
+                     <input type="radio" name="captain" value="${player._id}" onchange="updateCaptain('${team._id}', '${player._id}')">
+                    </td>
+                    <td class="py-2 px-4 border">
+                      <input type="radio" name="viceCaptain" value="${player._id}" onchange="updateViceCaptain('${team._id}', '${player._id}')">
+                    </td>
+                    <td class="py-2 px-4 border">
+                      <button onclick="deletePlayer('${team._id}', '${player._id}')" class="bg-red-500 text-white py-1 px-2 rounded hover:bg-red-700 transition">Delete</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
             </table>
           `;
         }
