@@ -340,24 +340,33 @@ async function updateCaptain(teamId, playerId) {
     document.querySelector(`input[name="captain"][value="${playerId}"]`).checked = false;
     return;
   }
+
+  console.log("Updating captain with:", { teamId, playerId });
+
   try {
     const response = await fetch(`https://football-tournament-api.onrender.com/api/teams/${teamId}/captain`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ captain: playerId }) // ✅ updated key
+      body: JSON.stringify({ captain: playerId }) // or playerId if required
     });
+
+    const result = await response.json();
+    console.log("Response status:", response.status);
+    console.log("Response body:", result);
+
     if (response.ok) {
       alert('Captain updated successfully.');
       fetchTeamDetails(teamId);
     } else {
-      alert('Error updating captain.');
+      alert('Error updating captain: ' + (result.message || 'Unknown error'));
     }
   } catch (err) {
     console.error('Error updating captain:', err);
   }
 }
+
 
 async function updateViceCaptain(teamId, playerId) {
   if (document.querySelector(`input[name="captain"][value="${playerId}"]`).checked) {
