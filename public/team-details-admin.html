@@ -370,5 +370,40 @@ async function updateViceCaptain(teamId, playerId) {
   document.addEventListener('DOMContentLoaded', loadUnassignedPlayers);
 </script>
 
+
+<script>
+  async function loadUnassignedPlayers() {
+    try {
+      const allPlayersResponse = await fetch('https://football-tournament-api.onrender.com/api/players');
+      const allPlayers = await allPlayersResponse.json();
+
+      const teamsResponse = await fetch('https://football-tournament-api.onrender.com/api/teams');
+      const teams = await teamsResponse.json();
+
+      const assignedPlayerIds = new Set();
+      teams.forEach(team => {
+        team.players.forEach(player => assignedPlayerIds.add(player._id));
+      });
+
+      const unassignedPlayers = allPlayers.filter(player => !assignedPlayerIds.has(player._id));
+
+      const playerSelect = document.getElementById('playerSelect');
+      if (playerSelect) {
+        playerSelect.innerHTML = '<option value="">Select a player (unassigned only)</option>';
+        unassignedPlayers.forEach(player => {
+          const option = document.createElement('option');
+          option.value = player._id;
+          option.textContent = player.name;
+          playerSelect.appendChild(option);
+        });
+      }
+    } catch (error) {
+      console.error('Error loading players:', error);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', loadUnassignedPlayers);
+</script>
+
 </body>
 </html>
