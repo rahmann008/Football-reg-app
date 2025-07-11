@@ -102,7 +102,7 @@
       }
     }
 
-    async function populatePlayerSelect() {
+ /*    async function populatePlayerSelect() {
       try {
         const response = await fetch('https://football-tournament-api.onrender.com/api/players');
         const players = await response.json();
@@ -117,7 +117,41 @@
       } catch (err) {
         console.error('Error fetching players:', err);
       }
-    }
+    } */
+
+    async function populatePlayerSelect() {
+  try {
+    const [playersResponse, teamsResponse] = await Promise.all([
+      fetch('https://football-tournament-api.onrender.com/api/players'),
+      fetch('https://football-tournament-api.onrender.com/api/teams')
+    ]);
+
+    const players = await playersResponse.json();
+    const teams = await teamsResponse.json();
+
+    // Collect all assigned player IDs
+    const assignedPlayerIds = new Set();
+    teams.forEach(team => {
+      team.players.forEach(player => assignedPlayerIds.add(player._id));
+    });
+
+    // Filter unassigned players
+    const unassignedPlayers = players.filter(player => !assignedPlayerIds.has(player._id));
+
+    // Populate the dropdown
+    const playerSelect = document.getElementById('playerSelect');
+    playerSelect.innerHTML = '<option value="">Select a player</option>';
+    unassignedPlayers.forEach(player => {
+      const option = document.createElement('option');
+      option.value = player._id;
+      option.textContent = player.name;
+      playerSelect.appendChild(option);
+    });
+  } catch (err) {
+    console.error('Error fetching players or teams:', err);
+  }
+}
+
 
     async function editTeamName(teamId) {
       const newName = prompt('Enter new team name:');
