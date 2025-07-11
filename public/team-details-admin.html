@@ -332,5 +332,43 @@ async function updateViceCaptain(teamId, playerId) {
     }
   });
 </script>
+<script>
+  async function loadUnassignedPlayers() {
+    try {
+      // Fetch all players
+      const allPlayersResponse = await fetch('https://your-api.com/api/players');
+      const allPlayers = await allPlayersResponse.json();
+
+      // Fetch all teams to get assigned players
+      const teamsResponse = await fetch('https://your-api.com/api/teams');
+      const teams = await teamsResponse.json();
+
+      // Collect all assigned player IDs
+      const assignedPlayerIds = new Set();
+      teams.forEach(team => {
+        team.players.forEach(player => assignedPlayerIds.add(player._id));
+      });
+
+      // Filter unassigned players
+      const unassignedPlayers = allPlayers.filter(player => !assignedPlayerIds.has(player._id));
+
+      // Populate the dropdown
+      const playerSelect = document.getElementById('playerSelect');
+      playerSelect.innerHTML = '<option value="">Select a player (unassigned only)</option>';
+      unassignedPlayers.forEach(player => {
+        const option = document.createElement('option');
+        option.value = player._id;
+        option.textContent = player.name;
+        playerSelect.appendChild(option);
+      });
+    } catch (error) {
+      console.error('Error loading players:', error);
+    }
+  }
+
+  // Call this function when the page loads or when a team is selected
+  document.addEventListener('DOMContentLoaded', loadUnassignedPlayers);
+</script>
+
 </body>
 </html>
