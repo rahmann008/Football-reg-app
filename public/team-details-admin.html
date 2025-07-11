@@ -346,7 +346,7 @@ async function updateCaptain(teamId, playerId) {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ playerId }) // change to captainId if required
+      body: JSON.stringify({ captain: playerId }) // ✅ updated key
     });
     if (response.ok) {
       alert('Captain updated successfully.');
@@ -371,7 +371,7 @@ async function updateViceCaptain(teamId, playerId) {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ playerId }) // change to viceCaptainId if required
+      body: JSON.stringify({ viceCaptain: playerId }) // ✅ updated key
     });
     if (response.ok) {
       alert('Vice-Captain updated successfully.');
@@ -383,6 +383,7 @@ async function updateViceCaptain(teamId, playerId) {
     console.error('Error updating vice-captain:', err);
   }
 }
+
 
 
     fetchTeams();
