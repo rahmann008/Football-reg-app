@@ -73,10 +73,10 @@
                     <td class="py-2 px-4 border">${player.position}</td>
                     <td class="py-2 px-4 border">${player.phone}</td>
                     <td class="py-2 px-4 border">
-                     <input type="radio" name="captain" value="${player._id}" onchange="updateCaptain('${team._id}', '${player._id}')">
+                     <input type="radio" name="captain" value="${player._id}" onchange="updateCaptain('${team._id}')">
                     </td>
                     <td class="py-2 px-4 border">
-                      <input type="radio" name="viceCaptain" value="${player._id}" onchange="updateViceCaptain('${team._id}', '${player._id}')">
+                      <input type="radio" name="viceCaptain" value="${player._id}" onchange="updateViceCaptain('${team._id}')">
                     </td>
                     <td class="py-2 px-4 border">
                       <button onclick="deletePlayer('${team._id}', '${player._id}')" class="bg-red-500 text-white py-1 px-2 rounded hover:bg-red-700 transition">Delete</button>
@@ -334,7 +334,7 @@ async function updateViceCaptain(teamId, playerId) {
   }
 } */
 
-async function updateCaptain(teamId, playerId) {
+/* async function updateCaptain(teamId, playerId) {
   if (document.querySelector(`input[name="viceCaptain"][value="${playerId}"]`).checked) {
     alert("A player cannot be both Captain and Vice-Captain.");
     document.querySelector(`input[name="captain"][value="${playerId}"]`).checked = false;
@@ -390,6 +390,38 @@ async function updateViceCaptain(teamId, playerId) {
     }
   } catch (err) {
     console.error('Error updating vice-captain:', err);
+  }
+} */
+async function updateRoles(teamId) {
+  const captainInput = document.querySelector('input[name="captain"]:checked');
+  const viceCaptainInput = document.querySelector('input[name="viceCaptain"]:checked');
+
+  const captainId = captainInput ? captainInput.value : null;
+  const viceCaptainId = viceCaptainInput ? viceCaptainInput.value : null;
+
+  if (captainId && viceCaptainId && captainId === viceCaptainId) {
+    alert("A player cannot be both Captain and Vice-Captain.");
+    return;
+  }
+
+  try {
+    const response = await fetch(`https://football-tournament-api.onrender.com/api/teams/${teamId}/roles`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ captainId, viceCaptainId })
+    });
+
+    const result = await response.json();
+    if (response.ok) {
+      alert('Roles updated successfully.');
+      fetchTeamDetails(teamId);
+    } else {
+      alert('Error updating roles: ' + (result.error || 'Unknown error'));
+    }
+  } catch (err) {
+    console.error('Error updating roles:', err);
   }
 }
 
