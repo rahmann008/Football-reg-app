@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Super Admin Login - Football Tournament</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&family=Lexend:wght@400;500;700;900&family=Noto+Sans:wght@400;500;700;900"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <style>
+      body {
+        font-family: 'Lexend', 'Noto Sans', sans-serif;
+      }
+    </style>
+  </head>
+  <body class="bg-[#f9fcf8] min-h-screen flex flex-col justify-center items-center">
+    <div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg">
+      <h1 class="text-4xl font-bold text-[#111b0e]">Super Admin Login</h1>
+      <form id="superAdminLoginForm" class="space-y-4">
+        <input id="username" type="text" placeholder="Username" class="block w-full p-3 rounded bg-[#e7edf4]" required />
+        <input id="password" type="password" placeholder="Password" class="block w-full p-3 rounded bg-[#e7edf4]" required />
+        <button type="submit" class="block w-full bg-[#0b80ee] text-white font-bold text-lg py-3 rounded-xl hover:bg-blue-700 transition">Login</button>
+      </form>
+      <p id="errorMessage" class="text-red-500 hidden">Invalid credentials. Please try again.</p>
+    </div>
+
+    <script>
+      document.getElementById('superAdminLoginForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        // Hardcoded credentials
+        const validUsername = 'Rahmann';
+        const validPassword = 'Rahmann123';
+
+        if (username === validUsername && password === validPassword) {
+          window.location.href = 'super-admin-home.html';
+          localStorage.setItem('isSuperAdmin', 'true'); 
+        } else {
+          document.getElementById('errorMessage').classList.remove('hidden');
+        }
+      });
+    </script>
+<a href="home.html" class="fixed top-4 left-4 bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition flex items-center">
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+    <path d="M10 20v-6h4v6h5v-8h3L10 0 2 12h3v8z" />
+  </svg>
+  Home
+</a>
+
+<a href="javascript:history.back()" class="fixed top-4 right-4 bg-gray-500 text-white py-2 px-4 rounded hover:bg-gray-700 transition flex items-center">
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+    <path d="M15 19l-7-7 7-7" />
+  </svg>
+  Back
+</a>
+
+ 
+</body>
+</html>

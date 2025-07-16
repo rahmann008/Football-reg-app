@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tournament Manager</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1 { color: #333; }
+        select, button { margin: 10px 0; padding: 8px; }
+        .team-section, .player-section { margin-top: 20px; }
+        .team { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
+        .player-list { margin-left: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Tournament Manager</h1>
+
+    <!-- Tournament Selection -->
+    <label for="tournamentSelect">Select Tournament:</label>
+    <select id="tournamentSelect">
+        <option value="">-- Choose Tournament --</option>
+    </select>
+    <button id="createTournamentBtn">Create Tournament</button>
+
+    <!-- Tournament Creation -->
+    <div id="createTournamentSection" style="display:none;">
+        <input type="text" id="newTournamentName" placeholder="Tournament Name">
+        <button id="saveTournamentBtn">Save Tournament</button>
+    </div>
+
+    <!-- Teams Display -->
+    <div class="team-section" id="teamsContainer">
+        <h2>Teams</h2>
+        <!-- Teams will be listed here -->
+    </div>
+    <button id="createTeamBtn">Create Team</button>
+
+    <!-- Unassigned Players -->
+    <div class="player-section" id="unassignedPlayersContainer">
+        <h2>Add Players to Teams</h2>
+        <ul id="unassignedPlayersList">
+            <!-- Players not in any team will be listed here -->
+        </ul>
+        <button id="addPlayersBtn">Add Selected Players</button>
+    </div>
+
+    <script src="tournament-manager.js"></script>
+</body>
+</html>

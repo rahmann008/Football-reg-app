@@ -1,16 +1,12 @@
 <!DOCTYPE html>
+
 <html>
-  <head>
-    <title>Home - Football Tournament</title>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      as="style"
-      onload="this.rel='stylesheet'"
-      href="https://fonts.googleapis.com/css2?display=swap&family=Lexend:wght@400;500;700;900&family=Noto+Sans:wght@400;500;700;900"
-    />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <style>
+<head>
+<title>Home - Football Tournament</title>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link as="style" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Lexend:wght@400;500;700;900&amp;family=Noto+Sans:wght@400;500;700;900" onload="this.rel='stylesheet'" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
       body {
         font-family: 'Lexend', 'Noto Sans', sans-serif;
         background-image: url('images/soccer-ground.jpg');
@@ -21,14 +17,13 @@
         background-color: rgba(255, 255, 255, 0.8);
       }
     </style>
-  </head>
-  <body class="min-h-screen flex flex-col justify-center items-center relative">
-    <div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg">
-      <h1 class="text-4xl font-bold text-[#111b0e]">Football Tournament</h1>
-      <div class="space-y-4">
-        <a href="registration.html" class="block bg-[#41ce16] text-[#111b0e] font-bold text-lg py-3 px-6 rounded-xl hover:bg-green-600 transition">Player Registration</a>
-        <a href="team-details-user.html" class="block bg-[#41ce16] text-[#111b0e] font-bold text-lg py-3 px-6 rounded-xl hover:bg-green-600 transition">Team Details</a>
-        
+</head>
+<body class="min-h-screen flex flex-col justify-center items-center relative">
+<div class="text-center space-y-6 bg-white bg-opacity-80 p-8 rounded-xl shadow-lg">
+<h1 class="text-4xl font-bold text-[#111b0e]">Football Tournament</h1>
+<div class="space-y-4">
+<a class="block bg-[#41ce16] text-[#111b0e] font-bold text-lg py-3 px-6 rounded-xl hover:bg-green-600 transition" href="registration.html">Player Registration</a>
+<a class="block bg-[#41ce16] text-[#111b0e] font-bold text-lg py-3 px-6 rounded-xl hover:bg-green-600 transition" href="tournament-viewer.html">Team Details</a>
 <!-- <a href="#" onclick="redirectToTeamDetails()" class="block bg-[#41ce16] text-[#111b0e] font-bold text-lg py-3 px-6 rounded-xl hover:bg-green-600 transition">Team Details</a>
 
 <script>
@@ -43,39 +38,37 @@ function redirectToTeamDetails() {
   }
 }
 </script> -->
-<a href="celebration.html" class="block bg-[#41ce16] text-[#111b0e] font-bold text-lg py-3 px-6 rounded-xl hover:bg-green-600 transition">Celebration</a>
-        <a href="tournament-details.html" class="block bg-[#41ce16] text-[#111b0e] font-bold text-lg py-3 px-6 rounded-xl hover:bg-green-600 transition">Tournament Details</a>
-      </div>
-    </div>
-
-    <!-- Admin Login Button -->
-    <div class="absolute bottom-6 right-6">
-      <a href="admin-login.html">
-        <button class="bg-[#0b80ee] text-white font-bold text-lg py-4 px-8 rounded-xl shadow-lg hover:bg-blue-700 transition">
+<a class="block bg-[#41ce16] text-[#111b0e] font-bold text-lg py-3 px-6 rounded-xl hover:bg-green-600 transition" href="celebration.html">Celebration</a>
+<a class="block bg-[#41ce16] text-[#111b0e] font-bold text-lg py-3 px-6 rounded-xl hover:bg-green-600 transition" href="tournament-details.html">Tournament Details</a>
+</div>
+</div>
+<!-- Admin Login Button -->
+<div class="absolute bottom-6 right-6">
+<a href="admin-login.html">
+<button class="bg-[#0b80ee] text-white font-bold text-lg py-4 px-8 rounded-xl shadow-lg hover:bg-blue-700 transition">
           Admin Login
         </button>
-      </a>
-    </div>
-    <!-- Super Admin Login Button -->
+</a>
+</div>
+<!-- Super Admin Login Button -->
 <div class="absolute bottom-6 left-6">
-  <a href="super-admin-login.html">
-    <button class="bg-[#0b80ee] text-white font-bold text-lg py-4 px-8 rounded-xl shadow-lg hover:bg-blue-700 transition">
+<a href="super-admin-login.html">
+<button class="bg-[#0b80ee] text-white font-bold text-lg py-4 px-8 rounded-xl shadow-lg hover:bg-blue-700 transition">
       Super Admin Login
     </button>
-  </a>
+</a>
 </div>
-<a href="home.html" class="fixed top-4 left-4 bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition flex items-center">
-  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
-    <path d="M10 20v-6h4v6h5v-8h3L10 0 2 12h3v8z" />
-  </svg>
+<a class="fixed top-4 left-4 bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition flex items-center" href="home.html">
+<svg class="h-5 w-5 mr-2" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+<path d="M10 20v-6h4v6h5v-8h3L10 0 2 12h3v8z"></path>
+</svg>
   Home
 </a>
-
-<a href="javascript:history.back()" class="fixed top-4 right-4 bg-gray-500 text-white py-2 px-4 rounded hover:bg-gray-700 transition flex items-center">
-  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
-    <path d="M15 19l-7-7 7-7" />
-  </svg>
+<a class="fixed top-4 right-4 bg-gray-500 text-white py-2 px-4 rounded hover:bg-gray-700 transition flex items-center" href="javascript:history.back()">
+<svg class="h-5 w-5 mr-2" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+<path d="M15 19l-7-7 7-7"></path>
+</svg>
   Back
 </a>
-  </body>
+</body>
 </html>

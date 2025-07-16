@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tournament Viewer</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    label { display: block; margin-top: 10px; }
+    select { margin-bottom: 20px; }
+    .team { margin-top: 20px; padding: 10px; border: 1px solid #ccc; }
+    .player { margin-left: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Tournament Viewer</h1>
+
+  <label for="yearSelect">Select Year:</label>
+  <select id="yearSelect">
+    <option value="">-- Choose Year --</option>
+  </select>
+
+  <label for="tournamentSelect">Select Tournament:</label>
+  <select id="tournamentSelect" disabled>
+    <option value="">-- Choose Tournament --</option>
+  </select>
+
+  <div id="tournamentDetails"></div>
+
+  <script src="tournament-viewer.js"></script>
+</body>
+</html>
