@@ -1,90 +1,46 @@
 
 document.addEventListener('DOMContentLoaded', () => {
+  const yearSelect = document.getElementById('yearSelect');
   const tournamentSelect = document.getElementById('tournamentSelect');
-  const createTournamentBtn = document.getElementById('createTournamentBtn');
-  const tournamentNameInput = document.getElementById('tournamentName');
-  const teamListDiv = document.getElementById('teamList');
-  const createTeamBtn = document.getElementById('createTeamBtn');
-  const addPlayersBtn = document.getElementById('addPlayersBtn');
-  const unassignedPlayersDiv = document.getElementById('unassignedPlayers');
+  const createButton = document.getElementById('createTournamentBtn');
 
-  // Load tournaments on page load
-  fetch('/api/tournament')
-    .then(res => res.json())
-    .then(data => {
-      data.forEach(t => {
-        const option = document.createElement('option');
-        option.value = t._id;
-        option.textContent = t.name;
-        tournamentSelect.appendChild(option);
-      });
-    });
-
-  // Create new tournament
-  createTournamentBtn.addEventListener('click', () => {
-    const name = tournamentNameInput.value.trim();
-    if (!name) return alert('Enter tournament name');
-    fetch('/api/tournament', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name })
-    })
-    .then(res => res.json())
-    .then(t => {
-      const option = document.createElement('option');
-      option.value = t._id;
-      option.textContent = t.name;
-      tournamentSelect.appendChild(option);
-      tournamentSelect.value = t._id;
-      loadTournamentDetails(t._id);
-    });
-  });
-
-  // Load tournament details when selected
-  tournamentSelect.addEventListener('change', () => {
-    const id = tournamentSelect.value;
-    if (id) loadTournamentDetails(id);
-  });
-
-  function loadTournamentDetails(tournamentId) {
-    teamListDiv.innerHTML = '';
-    unassignedPlayersDiv.innerHTML = '';
-
-    fetch(`/api/teams/by-tournament/${tournamentId}`)
-      .then(res => res.json())
-      .then(teams => {
-        teams.forEach(team => {
-          const teamDiv = document.createElement('div');
-          teamDiv.innerHTML = `<h3>${team.name}</h3><ul>` +
-            team.players.map(p => `<li>${p.name}</li>`).join('') +
-            '</ul>';
-          teamListDiv.appendChild(teamDiv);
-        });
-      });
+  // Populate year dropdown with last 10 years
+  const currentYear = new Date().getFullYear();
+  for (let i = 0; i < 10; i++) {
+    const year = currentYear - i;
+    const option = document.createElement('option');
+    option.value = year;
+    option.textContent = year;
+    yearSelect.appendChild(option);
   }
 
-  // Create team in selected tournament
-  createTeamBtn.addEventListener('click', () => {
-    const tournamentId = tournamentSelect.value;
-    const teamName = prompt('Enter new team name:');
-    if (!teamName) return;
-    fetch('/api/teams', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: teamName, tournamentId })
-    })
-    .then(() => loadTournamentDetails(tournamentId));
+  // Handle year selection
+  yearSelect.addEventListener('change', async () => {
+    const selectedYear = yearSelect.value;
+    tournamentSelect.innerHTML = '<option value="">-- Choose Tournament --</option>';
+    tournamentSelect.disabled = true;
+
+    if (selectedYear) {
+      try {
+        const response = await fetch(`/api/tournament/by-year/${selectedYear}`);
+        const tournaments = await response.json();
+
+        tournaments.forEach(t => {
+          const option = document.createElement('option');
+          option.value = t._id;
+          option.textContent = t.name;
+          tournamentSelect.appendChild(option);
+        });
+
+        tournamentSelect.disabled = false;
+      } catch (error) {
+        console.error('Error fetching tournaments:', error);
+      }
+    }
   });
 
-  // Show unassigned players
-  addPlayersBtn.addEventListener('click', () => {
-    const tournamentId = tournamentSelect.value;
-    fetch(`/api/players/unassigned/${tournamentId}`)
-      .then(res => res.json())
-      .then(players => {
-        unassignedPlayersDiv.innerHTML = '<h4>Unassigned Players</h4><ul>' +
-          players.map(p => `<li>${p.name}</li>`).join('') +
-          '</ul>';
-      });
+  // Handle create tournament button
+  createButton.addEventListener('click', () => {
+    alert('Create Tournament button clicked. Implement creation logic here.');
   });
 });

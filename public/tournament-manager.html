@@ -2,49 +2,72 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Tournament Manager</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        h1 { color: #333; }
-        select, button { margin: 10px 0; padding: 8px; }
-        .team-section, .player-section { margin-top: 20px; }
-        .team { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
-        .player-list { margin-left: 20px; }
-    </style>
+  <meta charset="UTF-8" />
+  <title>Tournament Manager</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #e0f7fa, #80deea);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    h1 {
+      color: #006064;
+      margin-bottom: 20px;
+    }
+    .container {
+      background: white;
+      padding: 30px 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    select, button {
+      font-size: 18px;
+      padding: 10px 20px;
+      margin: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: #00796b;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #004d40;
+    }
+  </style>
 </head>
 <body>
-    <h1>Tournament Manager</h1>
-
-    <!-- Tournament Selection -->
-    <label for="tournamentSelect">Select Tournament:</label>
-    <select id="tournamentSelect">
+  <div class="container">
+    <h1>Manage Tournaments</h1>
+    <div>
+      <label for="yearSelect">Select Year:</label><br/>
+      <select id="yearSelect">
+        <option value="">-- Choose Year --</option>
+      </select>
+    </div>
+    <div>
+      <label for="tournamentSelect">Select Tournament:</label><br/>
+      <select id="tournamentSelect" disabled>
         <option value="">-- Choose Tournament --</option>
-    </select>
-    <button id="createTournamentBtn">Create Tournament</button>
-
-    <!-- Tournament Creation -->
-    <div id="createTournamentSection" style="display:none;">
-        <input type="text" id="newTournamentName" placeholder="Tournament Name">
-        <button id="saveTournamentBtn">Save Tournament</button>
+      </select>
     </div>
-
-    <!-- Teams Display -->
-    <div class="team-section" id="teamsContainer">
-        <h2>Teams</h2>
-        <!-- Teams will be listed here -->
+    <div>
+      <button id="createTournamentBtn">Create New Tournament</button>
     </div>
-    <button id="createTeamBtn">Create Team</button>
-
-    <!-- Unassigned Players -->
-    <div class="player-section" id="unassignedPlayersContainer">
-        <h2>Add Players to Teams</h2>
-        <ul id="unassignedPlayersList">
-            <!-- Players not in any team will be listed here -->
-        </ul>
-        <button id="addPlayersBtn">Add Selected Players</button>
-    </div>
-
-    <script src="tournament-manager.js"></script>
+  </div>
+  <script>
+    // Placeholder for dynamic logic
+    document.getElementById('createTournamentBtn').addEventListener('click', () => {
+      alert('Create Tournament button clicked');
+    });
+  </script>
 </body>
 </html>
