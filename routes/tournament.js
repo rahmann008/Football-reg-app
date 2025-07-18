@@ -2,6 +2,19 @@ const express = require('express');
 const router = express.Router();
 const Tournament = require('../models/Tournament');
 
+
+router.post('/', async (req, res) => {
+  try {
+    const { name, type, location, startDate, endDate, description } = req.body;
+    const tournament = new Tournament({ name, type, location, startDate, endDate, description });
+    await tournament.save();
+    res.status(201).json(tournament);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+
 // Update tournament info
 router.put('/', async (req, res) => {
   try {
