@@ -2,115 +2,119 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8">
   <title>Tournament Manager</title>
   <style>
     body {
-      font-family: 'Segoe UI', sans-serif;
-      background: linear-gradient(to right, #e0f7fa, #80deea);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      margin: 0;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 40px;
+      background-color: #f4f4f4;
     }
     h1 {
-      color: #006064;
-      margin-bottom: 20px;
-    }
-    .container {
-      background: white;
-      padding: 30px 40px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-      text-align: center;
+      color: #333;
     }
     select, button {
-      font-size: 18px;
-      padding: 10px 20px;
+      padding: 10px;
       margin: 10px;
+      font-size: 16px;
+    }
+    #tournamentModal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.5);
+    }
+    .modal-content {
+      background-color: #fff;
+      margin: 10% auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 400px;
       border-radius: 8px;
-      border: 1px solid #ccc;
+      text-align: left;
     }
-    button {
-      background-color: #00796b;
-      color: white;
-      border: none;
-      cursor: pointer;
+    .modal-content h2 {
+      text-align: center;
     }
-    button:hover {
-      background-color: #004d40;
+    .modal-content label {
+      display: block;
+      margin-top: 10px;
+    }
+    .modal-content input, .modal-content select, .modal-content textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      box-sizing: border-box;
+    }
+    .modal-content button {
+      margin-top: 15px;
+      padding: 10px;
+      width: 48%;
+      font-size: 14px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Manage Tournaments</h1>
-    <div>
-      <label for="yearSelect">Select Year:</label><br/>
-      <select id="yearSelect">
-        <option value="">-- Choose Year --</option>
-      </select>
+  <h1>Tournament Manager</h1>
+
+  <label for="yearSelect">Select Year:</label>
+  <select id="yearSelect">
+    <option value="">-- Choose Year --</option>
+  </select>
+
+  <label for="tournamentSelect">Select Tournament:</label>
+  <select id="tournamentSelect" disabled>
+    <option value="">-- Choose Tournament --</option>
+  </select>
+
+  <br>
+  <button id="createTournamentBtn">Create New Tournament</button>
+
+  <!-- Tournament Creation Modal -->
+  <div id="tournamentModal">
+    <div class="modal-content">
+      <h2>Create Tournament</h2>
+      <form id="tournamentForm">
+        <label for="tournamentName">Tournament Name *</label>
+        <input type="text" id="tournamentName" name="tournamentName" required>
+
+        <label for="tournamentType">Type *</label>
+        <select id="tournamentType" name="tournamentType" required>
+          <option value="">-- Select Type --</option>
+          <option value="3's">3's</option>
+          <option value="5's">5's</option>
+          <option value="7's">7's</option>
+          <option value="9's">9's</option>
+          <option value="11's">11's</option>
+        </select>
+
+        <label for="startDate">Start Date *</label>
+        <input type="date" id="startDate" name="startDate" required>
+
+        <label for="endDate">End Date *</label>
+        <input type="date" id="endDate" name="endDate" required>
+
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3"></textarea>
+
+        <div class="modal-actions">
+          <button type="submit">Create</button>
+          <button type="button" onclick="closeTournamentModal()">Cancel</button>
+        </div>
+      </form>
     </div>
-    <div>
-      <label for="tournamentSelect">Select Tournament:</label><br/>
-      <select id="tournamentSelect" disabled>
-        <option value="">-- Choose Tournament --</option>
-      </select>
-    </div>
-    <div>
-      <button id="createTournamentBtn">Create New Tournament</button>
-    </div>
-   
   </div>
 
-  <div id="tournamentModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background-color:rgba(0,0,0,0.6); z-index:1000;">
-  <div style="background:#fff; margin:10% auto; padding:20px; border-radius:10px; width:400px; box-shadow:0 0 10px rgba(0,0,0,0.3); font-family:Arial, sans-serif;">
-    <h2 style="text-align:center; color:#333;">Create Tournament</h2>
-    <form id="tournamentForm">
-      <label for="tournamentName" style="display:block; margin-top:10px;">Tournament Name<span style="color:red;">*</span></label>
-      <input type="text" id="tournamentName" required style="width:100%; padding:8px; margin-top:5px; border-radius:5px; border:1px solid #ccc;">
-
-      <label for="tournamentType" style="display:block; margin-top:10px;">Type<span style="color:red;">*</span></label>
-      <select id="tournamentType" required style="width:100%; padding:8px; margin-top:5px; border-radius:5px; border:1px solid #ccc;">
-        <option value="">-- Select Type --</option>
-        <option value="3's">3's</option>
-        <option value="5's">5's</option>
-        <option value="7's">7's</option>
-        <option value="9's">9's</option>
-        <option value="11's">11's</option>
-      </select>
-
-      <label for="startDate" style="display:block; margin-top:10px;">Start Date<span style="color:red;">*</span></label>
-      <input type="date" id="startDate" required style="width:100%; padding:8px; margin-top:5px; border-radius:5px; border:1px solid #ccc;">
-
-      <label for="endDate" style="display:block; margin-top:10px;">End Date<span style="color:red;">*</span></label>
-      <input type="date" id="endDate" required style="width:100%; padding:8px; margin-top:5px; border-radius:5px; border:1px solid #ccc;">
-
-      <label for="description" style="display:block; margin-top:10px;">Description</label>
-      <textarea id="description" style="width:100%; padding:8px; margin-top:5px; border-radius:5px; border:1px solid #ccc;"></textarea>
-
-      <div style="text-align:center; margin-top:20px;">
-        <button type="submit" style="background-color:#28a745; color:white; padding:10px 20px; border:none; border-radius:5px; cursor:pointer;">Create</button>
-        <button type="button" onclick="closeTournamentModal()" style="background-color:#dc3545; color:white; padding:10px 20px; border:none; border-radius:5px; cursor:pointer; margin-left:10px;">Cancel</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!--   <script>
-   <div>
-      <button id="createTournamentBtn">Create New Tournament</button>
-    </div>
-    // Placeholder for dynamic logic
- /*    document.getElementById('createTournamentBtn').addEventListener('click', () => {
-      alert('Create Tournament button clicked');
-    }); */
-    // <script src="create-tournament.js"></script>
-  </script> -->
-
-<script src="create-tournament-form.js"></script>
-
+  <script src="create-tournament-form.js"></script>
 </body>
 </html>
