@@ -2,209 +2,152 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Tournament Manager</title>
-  <style>
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #f4f4f4;
-      margin: 0;
-      padding: 0;
-      text-align: center;
-    }
-    h1 {
-      color: #333;
-      margin-top: 30px;
-    }
-    .container {
-      max-width: 600px;
-      margin: 40px auto;
-      background: white;
-      padding: 30px;
-      border-radius: 10px;
-      box-shadow: 0 0 10px rgba(0,0,0,0.1);
-    }
-    label {
-      display: block;
-      margin: 15px 0 5px;
-      font-weight: bold;
-    }
-    select, input[type="text"], input[type="date"], textarea {
-      width: 100%;
-      padding: 10px;
-      margin-bottom: 15px;
-      border-radius: 5px;
-      border: 1px solid #ccc;
-    }
-    button {
-      background-color: #007BFF;
-      color: white;
-      padding: 12px 20px;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
-      font-size: 16px;
-    }
-    button:hover {
-      background-color: #0056b3;
-    }
-    /* Modal Styles */
-    .modal {
-      display: none;
-      position: fixed;
-      z-index: 1000;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      overflow: auto;
-      background-color: rgba(0,0,0,0.5);
-    }
-    .modal-content {
-      background-color: #fff;
-      margin: 10% auto;
-      padding: 30px;
-      border: 1px solid #888;
-      width: 90%;
-      max-width: 500px;
-      border-radius: 10px;
-      position: relative;
-    }
-    .close {
-      color: #aaa;
-      position: absolute;
-      top: 10px;
-      right: 20px;
-      font-size: 28px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .close:hover {
-      color: black;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <title>Tournament Manager</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+        select, input[type="text"], button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .team-section {
+            margin-top: 30px;
+        }
+        .team {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        .team h3 {
+            margin-top: 0;
+        }
+        .player-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .player-list li {
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .actions button {
+            flex: 1;
+        }
+    </style>
 </head>
 <body>
-  <h1>Tournament Manager</h1>
-  <div class="container">
-    <label for="yearSelect">Select Year:</label>
-    <select id="yearSelect">
-      <option value="">-- Choose Year --</option>
-    </select>
+    <div class="container">
+        <h1>Tournament Manager</h1>
+        <div class="form-group">
+            <label for="yearSelect">Select Year</label>
+            <select id="yearSelect"></select>
+        </div>
+        <div class="form-group">
+            <label for="tournamentSelect">Select Tournament</label>
+            <select id="tournamentSelect"></select>
+        </div>
+        <div class="form-group">
+            <button onclick="createTournament()">Create New Tournament</button>
+        </div>
 
-    <label for="tournamentSelect">Select Tournament:</label>
-    <select id="tournamentSelect" disabled>
-      <option value="">-- Choose Tournament --</option>
-    </select>
+        <div class="team-section" id="teamSection">
+            <!-- Teams and players will be displayed here -->
+        </div>
 
-    <button id="createTournamentBtn">Create New Tournament</button>
-  </div>
-
-  <!-- Modal -->
-  <div id="tournamentModal" class="modal">
-    <div class="modal-content">
-      <span class="close" onclick="closeTournamentModal()">&times;</span>
-      <h2>Create Tournament</h2>
-      <form id="tournamentForm">
-        <label for="tournamentName">Tournament Name *</label>
-        <input type="text" id="tournamentName" required>
-
-        <label for="tournamentType">Type *</label>
-        <select id="tournamentType" required>
-          <option value="">-- Select Type --</option>
-          <option value="3's">3's</option>
-          <option value="5's">5's</option>
-          <option value="7's">7's</option>
-          <option value="9's">9's</option>
-          <option value="11's">11's</option>
-        </select>
-
-        <label for="startDate">Start Date *</label>
-        <input type="date" id="startDate" required>
-
-        <label for="endDate">End Date *</label>
-        <input type="date" id="endDate" required>
-
-        <label for="description">Description</label>
-        <textarea id="description" rows="3"></textarea>
-
-        <button type="submit">Create Tournament</button>
-      </form>
+        <div class="actions">
+            <button onclick="createTeam()">Create New Team</button>
+            <button onclick="addPlayers()">Add Players to Teams</button>
+        </div>
     </div>
-  </div>
 
-  <script>
-    document.getElementById('createTournamentBtn').addEventListener('click', function() {
-      document.getElementById('tournamentModal').style.display = 'block';
-    });
+    <script>
+        // Placeholder functions for demonstration
+        function createTournament() {
+            alert("Create Tournament functionality triggered.");
+        }
 
-    function closeTournamentModal() {
-      document.getElementById('tournamentModal').style.display = 'none';
-    }
+        function createTeam() {
+            alert("Create Team functionality triggered.");
+        }
 
-    window.onclick = function(event) {
-      const modal = document.getElementById('tournamentModal');
-      if (event.target == modal) {
-        modal.style.display = 'none';
-      }
-    }
+        function addPlayers() {
+            alert("Add Players functionality triggered.");
+        }
 
-    // Populate year dropdown
-    const yearSelect = document.getElementById('yearSelect');
-    const currentYear = new Date().getFullYear();
-    for (let i = currentYear; i >= currentYear - 10; i--) {
-      const option = document.createElement('option');
-      option.value = i;
-      option.textContent = i;
-      yearSelect.appendChild(option);
-    }
+        // Populate year dropdown
+        const yearSelect = document.getElementById("yearSelect");
+        const currentYear = new Date().getFullYear();
+        for (let y = currentYear; y >= currentYear - 10; y--) {
+            const option = document.createElement("option");
+            option.value = y;
+            option.textContent = y;
+            yearSelect.appendChild(option);
+        }
 
-    // Handle form submission
-    document.getElementById('tournamentForm').addEventListener('submit', async function(e) {
-      e.preventDefault();
-      const name = document.getElementById('tournamentName').value;
-      const type = document.getElementById('tournamentType').value;
-      const startDate = document.getElementById('startDate').value;
-      const endDate = document.getElementById('endDate').value;
-      const description = document.getElementById('description').value;
-
-      const response = await fetch('/api/tournament', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, type, startDate, endDate, description })
-      });
-
-      if (response.ok) {
-        alert('Tournament created successfully!');
-        closeTournamentModal();
-        yearSelect.value = new Date(startDate).getFullYear();
-        yearSelect.dispatchEvent(new Event('change'));
-      } else {
-        alert('Failed to create tournament');
-      }
-    });
-
-    // Load tournaments by year
-    yearSelect.addEventListener('change', async function() {
-      const year = yearSelect.value;
-      const tournamentSelect = document.getElementById('tournamentSelect');
-      tournamentSelect.innerHTML = '<option value="">-- Choose Tournament --</option>';
-      tournamentSelect.disabled = true;
-
-      if (!year) return;
-
-      const response = await fetch(`/api/tournament/by-year/${year}`);
-      if (response.ok) {
-        const tournaments = await response.json();
-        tournaments.forEach(t => {
-          const option = document.createElement('option');
-          option.value = t._id;
-          option.textContent = t.name;
-          tournamentSelect.appendChild(option);
+        // Placeholder for tournament dropdown
+        const tournamentSelect = document.getElementById("tournamentSelect");
+        const sampleTournaments = ["Champions Cup", "Summer League", "Winter Classic"];
+        sampleTournaments.forEach(t => {
+            const option = document.createElement("option");
+            option.value = t;
+            option.textContent = t;
+            tournamentSelect.appendChild(option);
         });
-        tournamentSelect.disabled = false;
-      }
-    });
-  </script>
+
+        // Placeholder for team display
+        const teamSection = document.getElementById("teamSection");
+        const sampleTeams = [
+            { name: "Team A", players: ["Alice", "Bob", "Charlie"] },
+            { name: "Team B", players: ["David", "Eve", "Frank"] }
+        ];
+        sampleTeams.forEach(team => {
+            const div = document.createElement("div");
+            div.className = "team";
+            div.innerHTML = `<h3>${team.name}</h3><ul class="player-list">${team.players.map(p => `<li>${p}</li>`).join("")}</ul>`;
+            teamSection.appendChild(div);
+        });
+    </script>
 </body>
 </html>
