@@ -2,155 +2,162 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Tournament Manager</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background: #f4f7f9;
-        }
-        .container {
-            max-width: 600px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-        }
-        h2 {
-            text-align: center;
-            color: #333;
-        }
-        label {
-            display: block;
-            margin-top: 15px;
-            font-weight: bold;
-        }
-        select, input[type="text"], input[type="date"], textarea {
-            width: 100%;
-            padding: 10px;
-            margin-top: 5px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
-        }
-        button {
-            margin-top: 20px;
-            padding: 10px 20px;
-            background-color: #0078D7;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-        button:hover {
-            background-color: #005a9e;
-        }
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 10;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            overflow: auto;
-            background-color: rgba(0,0,0,0.5);
-        }
-        .modal-content {
-            background-color: #fff;
-            margin: 10% auto;
-            padding: 20px;
-            border-radius: 10px;
-            width: 90%;
-            max-width: 500px;
-        }
-        .close {
-            color: #aaa;
-            float: right;
-            font-size: 24px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .close:hover {
-            color: black;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tournament Manager</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #f4f4f9;
+    }
+    h1 {
+      color: #333;
+    }
+    select, button, input, textarea {
+      padding: 10px;
+      margin: 10px 0;
+      width: 100%;
+      max-width: 400px;
+      box-sizing: border-box;
+    }
+    button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.4);
+    }
+    .modal-content {
+      background-color: #fff;
+      margin: 10% auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 90%;
+      max-width: 500px;
+    }
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .close:hover {
+      color: black;
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h2>Tournament Manager</h2>
-        <label for="year">Select Year</label>
-        <select id="year">
-            <option value="">-- Select Year --</option>
-            <!-- Populate dynamically -->
-        </select>
+  <h1>Tournament Manager</h1>
 
-        <label for="tournament">Select Tournament</label>
-        <select id="tournament">
-            <option value="">-- Select Tournament --</option>
-            <!-- Populate dynamically -->
-        </select>
+  <label for="yearSelect">Select Year:</label>
+  <select id="yearSelect"></select>
 
-        <button onclick="openModal()">Create Tournament</button>
+  <label for="tournamentSelect">Select Tournament:</label>
+  <select id="tournamentSelect"></select>
+
+  <button id="createTournamentBtn">Create Tournament</button>
+
+  <div id="createTournamentModal" class="modal">
+    <div class="modal-content">
+      <span class="close" id="closeModal">&times;</span>
+      <h2>Create Tournament</h2>
+      <form id="tournamentForm">
+        <input type="text" id="name" placeholder="Tournament Name" required />
+        <input type="text" id="type" placeholder="Type" required />
+        <input type="text" id="location" placeholder="Location" required />
+        <input type="date" id="startDate" required />
+        <input type="date" id="endDate" required />
+        <textarea id="description" placeholder="Description" required></textarea>
+        <button type="submit">Submit</button>
+      </form>
     </div>
+  </div>
 
-    <div id="tournamentModal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeModal()">&times;</span>
-            <h3>Create Tournament</h3>
-            <label for="tournamentName">Name</label>
-            <input type="text" id="tournamentName">
+  <script>
+    const yearSelect = document.getElementById('yearSelect');
+    const tournamentSelect = document.getElementById('tournamentSelect');
+    const createTournamentBtn = document.getElementById('createTournamentBtn');
+    const createTournamentModal = document.getElementById('createTournamentModal');
+    const closeModal = document.getElementById('closeModal');
+    const tournamentForm = document.getElementById('tournamentForm');
 
-            <label for="tournamentType">Type</label>
-              <select id="tournamentType" required style="width:100%; padding:8px; margin-top:5px; border-radius:5px; border:1px solid #ccc;">
-        <option value="">-- Select Type --</option>
-        <option value="3's">3's</option>
-        <option value="5's">5's</option>
-        <option value="7's">7's</option>
-        <option value="9's">9's</option>
-        <option value="11's">11's</option>
-      </select>
+    // Populate year dropdown
+    const currentYear = new Date().getFullYear();
+    for (let y = currentYear; y >= 2000; y--) {
+      const option = document.createElement('option');
+      option.value = y;
+      option.textContent = y;
+      yearSelect.appendChild(option);
+    }
 
-            <label for="location">Location</label>
-            <input type="text" id="location">
+    // Fetch tournaments by selected year
+    yearSelect.addEventListener('change', () => {
+      const year = yearSelect.value;
+      fetch(`/api/tournament/by-year/${year}`)
+        .then(res => res.json())
+        .then(data => {
+          tournamentSelect.innerHTML = '';
+          data.forEach(t => {
+            const option = document.createElement('option');
+            option.value = t._id;
+            option.textContent = t.name;
+            tournamentSelect.appendChild(option);
+          });
+        })
+        .catch(err => console.error('Error fetching tournaments:', err));
+    });
 
-            <label for="startDate">Start Date</label>
-            <input type="date" id="startDate">
+    // Show modal
+    createTournamentBtn.addEventListener('click', () => {
+      createTournamentModal.style.display = 'block';
+    });
 
-            <label for="endDate">End Date</label>
-            <input type="date" id="endDate">
+    // Close modal
+    closeModal.addEventListener('click', () => {
+      createTournamentModal.style.display = 'none';
+    });
 
-            <label for="description">Description</label>
-            <textarea id="description" rows="4"></textarea>
+    // Submit tournament form
+    tournamentForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const tournamentData = {
+        name: document.getElementById('name').value,
+        type: document.getElementById('type').value,
+        location: document.getElementById('location').value,
+        startDate: document.getElementById('startDate').value,
+        endDate: document.getElementById('endDate').value,
+        description: document.getElementById('description').value
+      };
 
-            <button onclick="submitTournament()">Submit</button>
-        </div>
-    </div>
-
-    <script>
-        function openModal() {
-            document.getElementById('tournamentModal').style.display = 'block';
-        }
-
-        function closeModal() {
-            document.getElementById('tournamentModal').style.display = 'none';
-        }
-
-        function submitTournament() {
-            const data = {
-                name: document.getElementById('tournamentName').value,
-                type: document.getElementById('tournamentType').value,
-                location: document.getElementById('location').value,
-                startDate: document.getElementById('startDate').value,
-                endDate: document.getElementById('endDate').value,
-                description: document.getElementById('description').value
-            };
-            console.log("Tournament Data Submitted:", data);
-            closeModal();
-        }
-    </script>
+      fetch('/api/tournament', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(tournamentData)
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert('Tournament created successfully!');
+        createTournamentModal.style.display = 'none';
+        yearSelect.dispatchEvent(new Event('change')); // Refresh tournament list
+      })
+      .catch(err => {
+        console.error('Error creating tournament:', err);
+        alert('Failed to create tournament.');
+      });
+    });
+  </script>
 </body>
 </html>
