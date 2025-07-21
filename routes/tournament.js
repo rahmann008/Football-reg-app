@@ -6,7 +6,7 @@ const Team = require('../models/Team');
 const Player = require('../models/Player');
 
 // Create a new tournament
-router.post('/api/tournament', async (req, res) => {
+/* router.post('/api/tournament', async (req, res) => {
   try {
     const tournament = new Tournament(req.body);
     await tournament.save();
@@ -14,7 +14,34 @@ router.post('/api/tournament', async (req, res) => {
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
+}); */
+
+router.post('/api/tournament', async (req, res) => {
+  try {
+    const { name, type, location, startDate, endDate, description } = req.body;
+
+    // Manual validation
+    if (!name || !type || !startDate || !endDate) {
+      return res.status(400).json({ error: "Missing required fields: name, type, startDate, endDate" });
+    }
+
+    const tournament = new Tournament({
+      name,
+      type,
+      location,
+      startDate,
+      endDate,
+      description
+    });
+
+    await tournament.save();
+    res.status(201).json(tournament);
+  } catch (error) {
+    console.error("Error creating tournament:", error);
+    res.status(400).json({ error: error.message });
+  }
 });
+
 
 // Update tournament details
 router.put('/api/tournament', async (req, res) => {
