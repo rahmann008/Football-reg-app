@@ -118,7 +118,8 @@
     </div>
   </div>
 
-  <script>
+ <script>
+  document.addEventListener("DOMContentLoaded", () => {
     const yearSelect = document.getElementById("yearSelect");
     const tournamentSelect = document.getElementById("tournamentSelect");
     const createTournamentBtn = document.getElementById("createTournamentBtn");
@@ -178,10 +179,17 @@
       })
       .then(res => res.json())
       .then(data => {
+        alert("Tournament created successfully!");
         tournamentModal.style.display = "none";
         yearSelect.dispatchEvent(new Event("change"));
+      })
+      .catch(err => {
+        console.error("Error creating tournament:", err);
+        alert("Failed to create tournament.");
       });
     });
-  </script>
+  });
+</script>
+
 </body>
 </html>
