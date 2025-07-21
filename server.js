@@ -20,9 +20,8 @@ app.use('/api/photos', require('./routes/photos'));
 app.use('/api/signup', require('./routes/signup'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/teams', require('./routes/teams'));
-app.use('/api/teams', teamRoutes);
-app.use('/api/tournament', require('./routes/tournament'));
-app.use('/api/teams', require('./routes/teams'));
+//app.use('/api/teams', teamRoutes);
+
 
 
 
