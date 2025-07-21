@@ -139,7 +139,7 @@
     // Load tournaments for selected year
     yearSelect.addEventListener("change", () => {
       const year = yearSelect.value;
-      fetch(`/api/tournament/by-year/${year}`)
+      fetch(`https://football-tournament-api.onrender.com/api/tournament/by-year/${year}`)
         .then(res => res.json())
         .then(data => {
           tournamentSelect.innerHTML = "";
@@ -172,7 +172,7 @@
         endDate: document.getElementById("tournamentEnd").value,
         description: document.getElementById("tournamentDescription").value
       };
-      fetch("/api/tournament", {
+      fetch("https://football-tournament-api.onrender.com/api/tournament", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -190,7 +190,7 @@
     });
   });
 
-  fetch("/api/tournament", {
+  fetch("https://football-tournament-api.onrender.com/api/tournament", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify(payload)
