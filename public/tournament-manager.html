@@ -1,10 +1,11 @@
 
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Tournament Manager</title>
-  <style>
+<meta charset="utf-8"/>
+<title>Tournament Manager</title>
+<style>
     body {
       font-family: Arial, sans-serif;
       margin: 40px;
@@ -52,65 +53,37 @@
   </style>
 </head>
 <body>
-  <h1>Tournament Manager</h1>
-
-  <label for="yearSelect">Select Year:</label>
-  <select id="yearSelect"></select>
-
-  <label for="tournamentSelect">Select Tournament:</label>
-  <select id="tournamentSelect"></select>
-
-  <button id="createTournamentBtn">Create Tournament</button>
-
-  <div id="overlay"></div>
-  <div id="tournamentModal">
-    <h2>Create Tournament</h2>
-    <!-- <label for="tournamentName">Name:</label>
-    <input type="text" id="tournamentName" />
-
-    <label for="tournamentType">Type:</label>
-    <select id="tournamentType">
-      <option value="3's">3's</option>
-      <option value="5's">5's</option>
-      <option value="7's">7's</option>
-      <option value="9's">9's</option>
-      <option value="11's">11's</option>
-    </select>
-
-    <label for="tournamentLocation">Location:</label>
-    <input type="text" id="tournamentLocation" />
-
-    <label for="tournamentStart">Start Date:</label>
-    <input type="date" id="tournamentStart" />
-
-    <label for="tournamentEnd">End Date:</label>
-    <input type="date" id="tournamentEnd" />
-
-    <label for="tournamentDescription">Description:</label>
-    <textarea id="tournamentDescription"></textarea>
-
-    <button id="submitTournament">Submit</button>
-    <button id="closeModal">Cancel</button> -->
-
-    <form id="createTournamentForm">
-  <input id="tournamentName" type="text" placeholder="Tournament Name" />
-  <select id="tournamentType">
-    <option value="3's">3's</option>
-    <option value="5's">5's</option>
-    <option value="7's">7's</option>
-    <option value="9's">9's</option>
-    <option value="11's">11's</option>
-  </select>
-  <input id="tournamentLocation" type="text" placeholder="Location" />
-  <input id="tournamentStart" type="date" />
-  <input id="tournamentEnd" type="date" />
-  <textarea id="tournamentDescription" placeholder="Description"></textarea>
-  <button id="submitTournament" type="button">Submit</button>
-</form>
-
-  </div>
-
-  <script>
+<h1>Tournament Manager</h1>
+<label for="yearSelect">Select Year:</label>
+<select id="yearSelect"></select>
+<label for="tournamentSelect">Select Tournament:</label>
+<select id="tournamentSelect"></select>
+<button id="createTournamentBtn">Create Tournament</button>
+<div id="overlay"></div>
+<div id="tournamentModal">
+<h2>Create Tournament</h2>
+<label for="tournamentName">Name:</label>
+<input id="tournamentName" type="text"/>
+<label for="tournamentType">Type:</label>
+<select id="tournamentType">
+<option value="3's">3's</option>
+<option value="5's">5's</option>
+<option value="7's">7's</option>
+<option value="9's">9's</option>
+<option value="11's">11's</option>
+</select>
+<label for="tournamentLocation">Location:</label>
+<input id="tournamentLocation" type="text"/>
+<label for="tournamentStart">Start Date:</label>
+<input id="tournamentStart" type="date"/>
+<label for="tournamentEnd">End Date:</label>
+<input id="tournamentEnd" type="date"/>
+<label for="tournamentDescription">Description:</label>
+<textarea id="tournamentDescription"></textarea>
+<button id="submitTournament">Submit</button>
+<button id="closeModal">Cancel</button>
+</div>
+<script>
     document.addEventListener("DOMContentLoaded", () => {
       const yearSelect = document.getElementById("yearSelect");
       const tournamentSelect = document.getElementById("tournamentSelect");
