@@ -8,210 +8,168 @@
   <style>
     body {
       font-family: Arial, sans-serif;
-      background: #f4f4f4;
-      margin: 0;
-      padding: 20px;
+      margin: 40px;
+      background-color: #f4f4f4;
     }
-    .container {
-      max-width: 800px;
-      margin: auto;
-      background: white;
-      padding: 20px;
-      border-radius: 8px;
-    }
-    h2 {
-      text-align: center;
+    h1 {
       color: #333;
     }
-    label {
+    select, input, textarea, button {
       display: block;
-      margin-top: 10px;
-      font-weight: bold;
-    }
-    select, input[type="text"], input[type="date"], textarea {
-      width: 100%;
+      margin: 10px 0;
       padding: 8px;
-      margin-top: 5px;
-      border-radius: 4px;
-      border: 1px solid #ccc;
+      font-size: 16px;
     }
     button {
-      margin-top: 15px;
-      padding: 10px 15px;
-      background-color: #007BFF;
+      background-color: #007bff;
       color: white;
       border: none;
-      border-radius: 4px;
       cursor: pointer;
     }
     button:hover {
       background-color: #0056b3;
     }
-    .modal {
+    #tournamentModal {
       display: none;
       position: fixed;
-      z-index: 10;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      overflow: auto;
-      background-color: rgba(0,0,0,0.5);
-    }
-    .modal-content {
-      background-color: #fff;
-      margin: 10% auto;
+      top: 20%;
+      left: 30%;
+      width: 40%;
+      background-color: white;
+      border: 1px solid #ccc;
       padding: 20px;
-      border-radius: 8px;
-      width: 90%;
-      max-width: 500px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
     }
-    .close {
+    #closeModal {
       float: right;
-      font-size: 24px;
-      font-weight: bold;
       cursor: pointer;
+      color: red;
+      font-weight: bold;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h2>Tournament Manager</h2>
-    <label for="yearSelect">Select Year:</label>
-    <select id="yearSelect"></select>
+  <h1>Tournament Manager</h1>
 
-    <label for="tournamentSelect">Select Tournament:</label>
-    <select id="tournamentSelect"></select>
+  <label for="yearSelect">Select Year:</label>
+  <select id="yearSelect"></select>
 
-    <button id="createTournamentBtn">Create Tournament</button>
+  <label for="tournamentSelect">Select Tournament:</label>
+  <select id="tournamentSelect"></select>
+
+  <button id="createTournamentBtn">Create Tournament</button>
+
+  <div id="tournamentModal">
+    <span id="closeModal">X</span>
+    <h2>Create Tournament</h2>
+    <label for="tournamentName">Name:</label>
+    <input type="text" id="tournamentName" />
+
+    <label for="tournamentType">Type:</label>
+    <select id="tournamentType">
+      <option value="3's">3's</option>
+      <option value="5's">5's</option>
+      <option value="7's">7's</option>
+      <option value="9's">9's</option>
+      <option value="11's">11's</option>
+    </select>
+
+    <label for="tournamentLocation">Location:</label>
+    <input type="text" id="tournamentLocation" />
+
+    <label for="tournamentStart">Start Date:</label>
+    <input type="date" id="tournamentStart" />
+
+    <label for="tournamentEnd">End Date:</label>
+    <input type="date" id="tournamentEnd" />
+
+    <label for="tournamentDescription">Description:</label>
+    <textarea id="tournamentDescription"></textarea>
+
+    <button id="submitTournament">Submit</button>
   </div>
 
-  <div id="tournamentModal" class="modal">
-    <div class="modal-content">
-      <span class="close" id="closeModal">&times;</span>
-      <h3>Create Tournament</h3>
-      <label for="tournamentName">Name:</label>
-      <input type="text" id="tournamentName" />
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const yearSelect = document.getElementById("yearSelect");
+      const tournamentSelect = document.getElementById("tournamentSelect");
+      const createTournamentBtn = document.getElementById("createTournamentBtn");
+      const tournamentModal = document.getElementById("tournamentModal");
+      const closeModal = document.getElementById("closeModal");
+      const submitTournament = document.getElementById("submitTournament");
 
-      <label for="tournamentType">Type:</label>
-      <select id="tournamentType">
-        <option value="3's">3's</option>
-        <option value="5's">5's</option>
-        <option value="7's">7's</option>
-        <option value="9's">9's</option>
-        <option value="11's">11's</option>
-      </select>
+      // Populate year dropdown
+      const currentYear = new Date().getFullYear();
+      for (let y = 2000; y <= currentYear; y++) {
+        const option = document.createElement("option");
+        option.value = y;
+        option.textContent = y;
+        yearSelect.appendChild(option);
+      }
 
-      <label for="tournamentLocation">Location:</label>
-      <input type="text" id="tournamentLocation" />
-
-      <label for="tournamentStart">Start Date:</label>
-      <input type="date" id="tournamentStart" />
-
-      <label for="tournamentEnd">End Date:</label>
-      <input type="date" id="tournamentEnd" />
-
-      <label for="tournamentDescription">Description:</label>
-      <textarea id="tournamentDescription"></textarea>
-
-      <button id="submitTournament">Submit</button>
-    </div>
-  </div>
-
- <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const yearSelect = document.getElementById("yearSelect");
-    const tournamentSelect = document.getElementById("tournamentSelect");
-    const createTournamentBtn = document.getElementById("createTournamentBtn");
-    const tournamentModal = document.getElementById("tournamentModal");
-    const closeModal = document.getElementById("closeModal");
-    const submitTournament = document.getElementById("submitTournament");
-
-    // Populate year dropdown
-    const currentYear = new Date().getFullYear();
-    for (let y = 2000; y <= currentYear; y++) {
-      const option = document.createElement("option");
-      option.value = y;
-      option.textContent = y;
-      yearSelect.appendChild(option);
-    }
-
-    // Load tournaments for selected year
-    yearSelect.addEventListener("change", () => {
-      const year = yearSelect.value;
-      fetch(`https://football-tournament-api.onrender.com/api/tournament/by-year/${year}`)
-        .then(res => res.json())
-        .then(data => {
-          tournamentSelect.innerHTML = "";
-          data.forEach(t => {
-            const option = document.createElement("option");
-            option.value = t._id;
-            option.textContent = t.name;
-            tournamentSelect.appendChild(option);
+      // Load tournaments for selected year
+      yearSelect.addEventListener("change", () => {
+        const year = yearSelect.value;
+        fetch(`https://football-tournament-api.onrender.com/api/tournament/by-year/${year}`)
+          .then(res => res.json())
+          .then(data => {
+            tournamentSelect.innerHTML = "";
+            data.forEach(t => {
+              const option = document.createElement("option");
+              option.value = t._id;
+              option.textContent = t.name;
+              tournamentSelect.appendChild(option);
+            });
+          })
+          .catch(err => {
+            console.error("Error loading tournaments:", err);
+            alert("Failed to load tournaments.");
           });
-        });
-    });
+      });
 
-    // Show modal
-    createTournamentBtn.addEventListener("click", () => {
-      tournamentModal.style.display = "block";
-    });
+      // Show modal
+      createTournamentBtn.addEventListener("click", () => {
+        tournamentModal.style.display = "block";
+      });
 
-    // Close modal
-    closeModal.addEventListener("click", () => {
-      tournamentModal.style.display = "none";
-    });
-
-    // Submit tournament
-    submitTournament.addEventListener("click", () => {
-      const payload = {
-        name: document.getElementById("tournamentName").value,
-        type: document.getElementById("tournamentType").value,
-        location: document.getElementById("tournamentLocation").value,
-        startDate: document.getElementById("tournamentStart").value,
-        endDate: document.getElementById("tournamentEnd").value,
-        description: document.getElementById("tournamentDescription").value
-      };
-      fetch("https://football-tournament-api.onrender.com/api/tournament", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      })
-      .then(res => res.json())
-      .then(data => {
-        alert("Tournament created successfully!");
+      // Close modal
+      closeModal.addEventListener("click", () => {
         tournamentModal.style.display = "none";
-        yearSelect.dispatchEvent(new Event("change"));
-      })
-      .catch(err => {
-        console.error("Error creating tournament:", err);
-        alert("Failed to create tournament.");
+      });
+
+      // Submit tournament
+      submitTournament.addEventListener("click", () => {
+        const payload = {
+          name: document.getElementById("tournamentName").value,
+          type: document.getElementById("tournamentType").value,
+          location: document.getElementById("tournamentLocation").value,
+          startDate: document.getElementById("tournamentStart").value,
+          endDate: document.getElementById("tournamentEnd").value,
+          description: document.getElementById("tournamentDescription").value
+        };
+
+        fetch("https://football-tournament-api.onrender.com/api/tournament", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+        .then(res => {
+          if (!res.ok) {
+            return res.json().then(err => { throw new Error(err.error || "Unknown error") });
+          }
+          return res.json();
+        })
+        .then(data => {
+          alert("Tournament created successfully!");
+          tournamentModal.style.display = "none";
+          yearSelect.dispatchEvent(new Event("change"));
+        })
+        .catch(err => {
+          console.error("Error creating tournament:", err);
+          alert("Failed to create tournament: " + err.message);
+        });
       });
     });
-  });
-
-  fetch("https://football-tournament-api.onrender.com/api/tournament", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(payload)
-})
-.then(res => {
-  if (!res.ok) {
-    return res.json().then(err => { throw new Error(err.error || "Unknown error") });
-  }
-  return res.json();
-})
-.then(data => {
-  alert("Tournament created successfully!");
-  tournamentModal.style.display = "none";
-  yearSelect.dispatchEvent(new Event("change"));
-})
-.catch(err => {
-  console.error("Error creating tournament:", err);
-  alert("Failed to create tournament: " + err.message);
-});
-
-</script>
-
+  </script>
 </body>
 </html>
