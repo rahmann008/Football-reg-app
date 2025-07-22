@@ -16,7 +16,8 @@ const Player = require('../models/Player');
   }
 }); */
 
-router.post('/api/tournament', async (req, res) => {
+// router.post('/api/tournament', async (req, res) => {
+router.post('/', async (req, res) => {
   try {
     const { name, type, location, startDate, endDate, description } = req.body;
 
@@ -124,6 +125,21 @@ router.post('/api/tournament/teams/:teamId/add-player', async (req, res) => {
     res.status(200).json(team);
   } catch (error) {
     res.status(400).json({ error: error.message });
+  }
+});
+
+
+// Delete a tournament by ID
+router.delete('/api/tournament/:id', async (req, res) => {
+  try {
+    const result = await Tournament.findByIdAndDelete(req.params.id);
+    if (!result) {
+      return res.status(404).json({ error: 'Tournament not found' });
+    }
+    res.status(200).json({ message: 'Tournament deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting tournament:', error);
+    res.status(500).json({ error: error.message });
   }
 });
 
