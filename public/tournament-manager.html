@@ -3,7 +3,6 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Tournament Manager</title>
   <style>
     body {
@@ -14,11 +13,12 @@
     h1 {
       color: #333;
     }
-    select, input, textarea, button {
-      display: block;
-      margin: 10px 0;
+    select, button, input, textarea {
       padding: 8px;
-      font-size: 16px;
+      margin: 10px 0;
+      width: 100%;
+      max-width: 400px;
+      box-sizing: border-box;
     }
     button {
       background-color: #007bff;
@@ -33,18 +33,21 @@
       display: none;
       position: fixed;
       top: 20%;
-      left: 30%;
-      width: 40%;
+      left: 50%;
+      transform: translate(-50%, -20%);
       background-color: white;
-      border: 1px solid #ccc;
       padding: 20px;
-      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      border: 2px solid #333;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+      z-index: 1000;
     }
-    #closeModal {
-      float: right;
-      cursor: pointer;
-      color: red;
-      font-weight: bold;
+    #overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 999;
     }
   </style>
 </head>
@@ -59,8 +62,8 @@
 
   <button id="createTournamentBtn">Create Tournament</button>
 
+  <div id="overlay"></div>
   <div id="tournamentModal">
-    <span id="closeModal">X</span>
     <h2>Create Tournament</h2>
     <label for="tournamentName">Name:</label>
     <input type="text" id="tournamentName" />
@@ -87,6 +90,7 @@
     <textarea id="tournamentDescription"></textarea>
 
     <button id="submitTournament">Submit</button>
+    <button id="closeModal">Cancel</button>
   </div>
 
   <script>
@@ -95,10 +99,10 @@
       const tournamentSelect = document.getElementById("tournamentSelect");
       const createTournamentBtn = document.getElementById("createTournamentBtn");
       const tournamentModal = document.getElementById("tournamentModal");
+      const overlay = document.getElementById("overlay");
       const closeModal = document.getElementById("closeModal");
       const submitTournament = document.getElementById("submitTournament");
 
-      // Populate year dropdown
       const currentYear = new Date().getFullYear();
       for (let y = 2000; y <= currentYear; y++) {
         const option = document.createElement("option");
@@ -107,7 +111,6 @@
         yearSelect.appendChild(option);
       }
 
-      // Load tournaments for selected year
       yearSelect.addEventListener("change", () => {
         const year = yearSelect.value;
         fetch(`https://football-tournament-api.onrender.com/api/tournament/by-year/${year}`)
@@ -127,17 +130,16 @@
           });
       });
 
-      // Show modal
       createTournamentBtn.addEventListener("click", () => {
         tournamentModal.style.display = "block";
+        overlay.style.display = "block";
       });
 
-      // Close modal
       closeModal.addEventListener("click", () => {
         tournamentModal.style.display = "none";
+        overlay.style.display = "none";
       });
 
-      // Submit tournament
       submitTournament.addEventListener("click", () => {
         const payload = {
           name: document.getElementById("tournamentName").value,
@@ -155,13 +157,14 @@
         })
         .then(res => {
           if (!res.ok) {
-            return res.json().then(err => { throw new Error(err.error || "Unknown error") });
+            return res.text().then(text => { throw new Error(text); });
           }
           return res.json();
         })
         .then(data => {
           alert("Tournament created successfully!");
           tournamentModal.style.display = "none";
+          overlay.style.display = "none";
           yearSelect.dispatchEvent(new Event("change"));
         })
         .catch(err => {
