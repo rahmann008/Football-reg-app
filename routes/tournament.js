@@ -83,7 +83,9 @@ router.get('/by-year/:year', async (req, res) => {
 // Get teams by tournament ID
 router.get('/teams/by-tournament/:id', async (req, res) => {
   try {
-   const teams = await Team.find({ tournamentId: req.params.id }).populate('players');
+   const teams = await Team.find({ tournamentId: req.params.id }).populate('players')
+   .populate('captain')
+  .populate('viceCaptain');
     
 /* const teams = await Team.find({ tournament: req.params.id })
   .populate('players')
