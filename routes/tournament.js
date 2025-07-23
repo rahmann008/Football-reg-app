@@ -6,7 +6,7 @@ const Team = require('../models/Team');
 const Player = require('../models/Player');
 
 // Create a new tournament
-/* router.post('/api/tournament', async (req, res) => {
+/* router.post('/', async (req, res) => {
   try {
     const tournament = new Tournament(req.body);
     await tournament.save();
@@ -16,7 +16,7 @@ const Player = require('../models/Player');
   }
 }); */
 
-// router.post('/api/tournament', async (req, res) => {
+// router.post('/', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const { name, type, location, startDate, endDate, description } = req.body;
@@ -45,7 +45,7 @@ router.post('/', async (req, res) => {
 
 
 // Update tournament details
-router.put('/api/tournament', async (req, res) => {
+router.put('/', async (req, res) => {
   try {
     const tournament = await Tournament.findOneAndUpdate({}, req.body, { new: true });
     res.status(200).json(tournament);
@@ -55,7 +55,7 @@ router.put('/api/tournament', async (req, res) => {
 });
 
 // Get a single tournament (currently returns the first one)
-router.get('/api/tournament', async (req, res) => {
+router.get('/', async (req, res) => {
   try {
     const tournament = await Tournament.findOne({});
     res.status(200).json(tournament);
@@ -65,7 +65,7 @@ router.get('/api/tournament', async (req, res) => {
 });
 
 // Get tournaments by year
-//router.get('/api/tournament/by-year/:year', async (req, res) => {
+//router.get('//by-year/:year', async (req, res) => {
 router.get('/by-year/:year', async (req, res) => {  
   try {
     const year = parseInt(req.params.year);
@@ -81,7 +81,7 @@ router.get('/by-year/:year', async (req, res) => {
 });
 
 // Get teams by tournament ID
-router.get('/api/tournament/teams/by-tournament/:id', async (req, res) => {
+router.get('/teams/by-tournament/:id', async (req, res) => {
   try {
     const teams = await Team.find({ tournamentId: req.params.id }).populate('players');
     res.status(200).json(teams);
@@ -91,7 +91,7 @@ router.get('/api/tournament/teams/by-tournament/:id', async (req, res) => {
 });
 
 // Create a new team
-router.post('/api/tournament/teams', async (req, res) => {
+router.post('/teams', async (req, res) => {
   try {
     const { name, tournamentId } = req.body;
     const team = new Team({ name, tournamentId, players: [] });
@@ -103,7 +103,7 @@ router.post('/api/tournament/teams', async (req, res) => {
 });
 
 // Get unassigned players for a tournament
-router.get('/api/tournament/players/unassigned/:tournamentId', async (req, res) => {
+router.get('/players/unassigned/:tournamentId', async (req, res) => {
   try {
     const teams = await Team.find({ tournamentId: req.params.tournamentId });
     const assignedPlayerIds = teams.flatMap(team => team.players);
@@ -115,7 +115,7 @@ router.get('/api/tournament/players/unassigned/:tournamentId', async (req, res) 
 });
 
 // Add player to a team
-router.post('/api/tournament/teams/:teamId/add-player', async (req, res) => {
+router.post('/teams/:teamId/add-player', async (req, res) => {
   try {
     const { playerId } = req.body;
     const team = await Team.findById(req.params.teamId);
@@ -131,7 +131,7 @@ router.post('/api/tournament/teams/:teamId/add-player', async (req, res) => {
 
 
 // Delete a tournament by ID
-router.delete('/api/tournament/:id', async (req, res) => {
+router.delete('/:id', async (req, res) => {
   try {
     const result = await Tournament.findByIdAndDelete(req.params.id);
     if (!result) {
