@@ -65,7 +65,8 @@ router.get('/api/tournament', async (req, res) => {
 });
 
 // Get tournaments by year
-router.get('/api/tournament/by-year/:year', async (req, res) => {
+//router.get('/api/tournament/by-year/:year', async (req, res) => {
+router.get('/by-year/:year', async (req, res) => {  
   try {
     const year = parseInt(req.params.year);
     const start = new Date(`${year}-01-01`);
