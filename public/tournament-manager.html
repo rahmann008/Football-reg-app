@@ -120,6 +120,9 @@ button:hover {
 <select id="yearSelect"></select>
 <label for="tournamentSelect">Select Tournament:</label>
 <select id="tournamentSelect"></select>
+
+<button onclick="goToTeamDetails()">OK</button>
+
 <button id="createTournamentBtn">Create Tournament</button>
 <div id="overlay"></div>
 <div id="tournamentModal">
@@ -226,5 +229,22 @@ button:hover {
       });
     });
   </script>
+  
+<script>
+  function goToTeamDetails() {
+    const year = document.getElementById('yearSelect').value;
+    const tournamentId = document.getElementById('tournamentSelect').value;
+
+    if (!year || !tournamentId) {
+      alert('Please select both year and tournament.');
+      return;
+    }
+
+    // Redirect to team-details page with query params
+   // window.location.href = `/admin/team-details?tournamentId=${tournamentId}`;
+   window.location.href = `team_details_admin.html?tournamentId=${tournamentId}&year=${year}`;
+  }
+</script>
+
 </body>
 </html>
