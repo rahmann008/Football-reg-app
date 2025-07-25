@@ -115,7 +115,7 @@ button:hover {
 }
 </style></head>
 <body>
-<h1>Tournament Manager</h1>
+<!-- <h1>Tournament Manager</h1>
 <label for="yearSelect">Select Year:</label>
 <select id="yearSelect"></select>
 <label for="tournamentSelect">Select Tournament:</label>
@@ -123,7 +123,40 @@ button:hover {
 
 <button onclick="goToTeamDetails()">OK</button>
 
-<button id="createTournamentBtn">Create Tournament</button>
+<button id="createTournamentBtn">Create Tournament</button> -->
+<div style="display: flex; justify-content: center; margin-top: 300px;">
+  <table>
+    <tr>
+      <td>
+        <select id="yearSelect">
+          <option value="">Select Year</option>
+          <option value="2024">2024</option>
+          <option value="2025">2025</option>
+        </select>
+      </td>
+      <td>
+        <select id="tournamentSelect">
+          <option value="">Select Tournament</option>
+          <!-- Dynamically populated -->
+        </select>
+      </td>
+      <!-- <td>
+        <button onclick="createTournament()">Create Tournament</button>
+      </td> -->
+      <td>
+        <button onclick="goToTeamDetails()">OK</button>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <div style="display: flex; justify-content: center; margin-top: 150px;">
+        <button onclick="createTournament()">Create Tournament</button>
+        </div>
+      </td>
+    </tr>
+  </table>
+</div>
+
 <div id="overlay"></div>
 <div id="tournamentModal">
 <h2>Create Tournament</h2>

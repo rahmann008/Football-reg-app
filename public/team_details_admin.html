@@ -1,10 +1,11 @@
 
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Admin Team Details</title>
-    <style>
+<meta charset="utf-8"/>
+<title>Admin Team Details</title>
+<style>
         body {
             font-family: 'Segoe UI', sans-serif;
             margin: 20px;
@@ -77,75 +78,94 @@
     </style>
 </head>
 <body>
-    <div class="header">
-        <button>Create Team</button>
-        <select>
-            <option value="">All Teams</option>
-            <option value="team1">Team A</option>
-            <option value="team2">Team B</option>
-        </select>
-    </div>
+<div class="header">
+<button>Create Team</button>
+<select>
+<option value="">All Teams</option>
+<option value="team1">Team A</option>
+<option value="team2">Team B</option>
+</select>
+</div>
+<div class="teams"></div>
+<div class="unassigned">
+<h4>Unassigned Players</h4>
+<ul>
+<li>Tom White</li>
+<li>Jerry Black</li>
+</ul>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const tournamentId = urlParams.get("tournamentId");
 
-    <div class="teams">
-        <div class="team-card">
-            <h3>Team A</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Player Name</th>
-                        <th>Position</th>
-                        <th>Jersey No</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>John Doe</td>
-                        <td>Forward</td>
-                        <td>10</td>
-                    </tr>
-                    <tr>
-                        <td>Mike Smith</td>
-                        <td>Midfielder</td>
-                        <td>8</td>
-                    </tr>
-                </tbody>
-            </table>
-            <button>Add Player</button>
-        </div>
+  if (!tournamentId) {
+    alert("Missing tournament ID in URL.");
+    return;
+  }
 
-        <div class="team-card">
-            <h3>Team B</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Player Name</th>
-                        <th>Position</th>
-                        <th>Jersey No</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Alex Brown</td>
-                        <td>Defender</td>
-                        <td>5</td>
-                    </tr>
-                    <tr>
-                        <td>Chris Green</td>
-                        <td>Goalkeeper</td>
-                        <td>1</td>
-                    </tr>
-                </tbody>
-            </table>
-            <button>Add Player</button>
-        </div>
-    </div>
+  try {
+    const response = await fetch(`/api/tournament/teams/by-tournament/${tournamentId}`);
+    const teams = await response.json();
 
-    <div class="unassigned">
-        <h4>Unassigned Players</h4>
-        <ul>
-            <li>Tom White</li>
-            <li>Jerry Black</li>
-        </ul>
-    </div>
-</body>
+    const container = document.querySelector(".teams");
+    container.innerHTML = "";
+
+    if (teams.length === 0) {
+      const msg = document.createElement("p");
+      msg.textContent = "No teams assigned to this tournament.";
+      container.appendChild(msg);
+
+      const assignBtn = document.createElement("button");
+      assignBtn.textContent = "Assign Team to Tournament";
+      assignBtn.onclick = () => {
+        alert("Assign team functionality goes here.");
+      };
+      container.appendChild(assignBtn);
+    } else {
+      teams.forEach(team => {
+        const card = document.createElement("div");
+        card.className = "team-card";
+
+        const title = document.createElement("h3");
+        title.textContent = team.name;
+        card.appendChild(title);
+
+        const table = document.createElement("table");
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>Player Name</th>
+              <th>Position</th>
+              <th>Jersey No</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${team.players.map(p => `
+              <tr>
+                <td>${p.name}</td>
+                <td>${p.position}</td>
+                <td>${p.jerseyNumber || ""}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        `;
+        card.appendChild(table);
+
+        const addBtn = document.createElement("button");
+        addBtn.textContent = "Add Player";
+        addBtn.onclick = () => {
+          alert("Add player to " + team.name);
+        };
+        card.appendChild(addBtn);
+
+        container.appendChild(card);
+      });
+    }
+  } catch (err) {
+    console.error("Failed to fetch teams:", err);
+    alert("Error loading team data.");
+  }
+});
+</script></body>
 </html>
