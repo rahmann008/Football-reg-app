@@ -1,171 +1,81 @@
-
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<title>Admin Team Details</title>
-<style>
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            margin: 20px;
-            background-color: #f4f4f4;
-        }
-        .header {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        .header button, .header select {
-            padding: 8px 12px;
-            font-size: 14px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
-            background-color: #fff;
-        }
-        .teams {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-        }
-        .team-card {
-            background-color: #fff;
-            border: 1px solid #ddd;
-            padding: 15px;
-            border-radius: 8px;
-            width: 100%;
-            max-width: 500px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        .team-card h3 {
-            margin-bottom: 10px;
-        }
-        .team-card table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 10px;
-        }
-        .team-card th, .team-card td {
-            border: 1px solid #ccc;
-            padding: 8px;
-            text-align: left;
-        }
-        .team-card button {
-            background-color: #007bff;
-            color: white;
-            padding: 6px 10px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-        .unassigned {
-            margin-top: 30px;
-        }
-        .unassigned h4 {
-            margin-bottom: 10px;
-        }
-        .unassigned ul {
-            list-style: none;
-            padding: 0;
-        }
-        .unassigned li {
-            background-color: #eee;
-            margin-bottom: 5px;
-            padding: 6px 10px;
-            border-radius: 4px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <title>Admin Team Details</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    .team-section {
+      margin-bottom: 30px;
+    }
+    .team-section h3 {
+      margin-bottom: 10px;
+    }
+    .player-list {
+      list-style-type: none;
+      padding-left: 0;
+    }
+    .unassigned-section {
+      border-top: 1px solid #ccc;
+      padding-top: 20px;
+    }
+  </style>
 </head>
 <body>
-<div class="header">
-<button>Create Team</button>
-<select>
-<option value="">All Teams</option>
-<option value="team1">Team A</option>
-<option value="team2">Team B</option>
-</select>
-</div>
-<div class="teams"></div>
-<div class="unassigned">
-<h4>Unassigned Players</h4>
-<ul>
-<li>Tom White</li>
-<li>Jerry Black</li>
-</ul>
-</div>
-<script>
-document.addEventListener("DOMContentLoaded", async () => {
-  const urlParams = new URLSearchParams(window.location.search);
-  const tournamentId = urlParams.get("tournamentId");
+  <h2>Admin Team Details</h2>
+  <button onclick="createTeam()">Create Team</button>
 
-  if (!tournamentId) {
-    alert("Missing tournament ID in URL.");
-    return;
-  }
+  <div id="team-list"></div>
 
-  try {
-    const response = await fetch(`/api/tournament/teams/by-tournament/${tournamentId}`);
-    const teams = await response.json();
+  <div class="unassigned-section">
+    <h4>Unassigned Players</h4>
+    <ul id="unassigned-list" class="player-list"></ul>
+  </div>
 
-    const container = document.querySelector(".teams");
-    container.innerHTML = "";
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const tournamentId = urlParams.get('tournamentID');
 
-    if (teams.length === 0) {
-      const msg = document.createElement("p");
-      msg.textContent = "No teams assigned to this tournament.";
-      container.appendChild(msg);
-
-      const assignBtn = document.createElement("button");
-      assignBtn.textContent = "Assign Team to Tournament";
-      assignBtn.onclick = () => {
-        alert("Assign team functionality goes here.");
-      };
-      container.appendChild(assignBtn);
+    if (!tournamentId) {
+      alert('Tournament ID is missing in the URL.');
     } else {
-      teams.forEach(team => {
-        const card = document.createElement("div");
-        card.className = "team-card";
+      fetch(`/api/tournaments/${tournamentId}/teams`)
+        .then(res => {
+          if (!res.ok) throw new Error('Failed to fetch team data');
+          return res.json();
+        })
+        .then(data => {
+          const teamList = document.getElementById('team-list');
+          teamList.innerHTML = '';
 
-        const title = document.createElement("h3");
-        title.textContent = team.name;
-        card.appendChild(title);
+          data.teams.forEach(team => {
+            const teamDiv = document.createElement('div');
+            teamDiv.className = 'team-section';
+            teamDiv.innerHTML = `
+              <h3>${team.name}</h3>
+              <ul class="player-list">
+                ${team.players.map(p => `<li>${p.name}</li>`).join('')}
+              </ul>
+            `;
+            teamList.appendChild(teamDiv);
+          });
 
-        const table = document.createElement("table");
-        table.innerHTML = `
-          <thead>
-            <tr>
-              <th>Player Name</th>
-              <th>Position</th>
-              <th>Jersey No</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${team.players.map(p => `
-              <tr>
-                <td>${p.name}</td>
-                <td>${p.position}</td>
-                <td>${p.jerseyNumber || ""}</td>
-              </tr>
-            `).join("")}
-          </tbody>
-        `;
-        card.appendChild(table);
-
-        const addBtn = document.createElement("button");
-        addBtn.textContent = "Add Player";
-        addBtn.onclick = () => {
-          alert("Add player to " + team.name);
-        };
-        card.appendChild(addBtn);
-
-        container.appendChild(card);
-      });
+          const unassignedList = document.getElementById('unassigned-list');
+          unassignedList.innerHTML = data.unassignedPlayers.map(p => `<li>${p.name}</li>`).join('');
+        })
+        .catch(err => {
+          console.error('Error loading team data:', err);
+          alert('Error loading team data.');
+        });
     }
-  } catch (err) {
-    console.error("Failed to fetch teams:", err);
-    alert("Error loading team data.");
-  }
-});
-</script></body>
+
+    function createTeam() {
+      // You can implement the team creation logic here
+      alert('Create Team button clicked!');
+    }
+  </script>
+</body>
 </html>
