@@ -160,7 +160,9 @@
                   <td>${player.position}</td>
                   <td>${player.jerseyNumber}</td>
                   <td>${player.phoneNumber}</td>
-                  <td><button onclick="deletePlayer('${player._id}')">Delete</button></td>
+                  <td><button onclick="editPlayer('${player._id}', '${player.name}', '${player.position}', '${player.jerseyNumber}', '${player.phoneNumber}')">Edit</button>
+                      <button onclick="deletePlayer('${player._id}')">Delete</button></td>
+
                 </tr>
               `).join('')}
               <tr>
@@ -230,6 +232,21 @@ function editTeamName(teamId, currentName) {
     document.getElementById('teamFilter').value = teamId;
     fetchTeams();
   });
+}
+
+function editPlayer(playerId, currentName, currentPosition, currentJersey, currentPhone) {
+  const name = prompt('Edit name:', currentName);
+  const position = prompt('Edit position:', currentPosition);
+  const jerseyNumber = prompt('Edit jersey number:', currentJersey);
+  const phoneNumber = prompt('Edit phone number:', currentPhone);
+
+  if (!name) return;
+
+  fetch(`${API_BASE}/player/${playerId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, position, jerseyNumber, phoneNumber })
+  }).then(fetchTeams);
 }
 
 

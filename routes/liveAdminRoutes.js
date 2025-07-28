@@ -73,4 +73,15 @@ router.delete('/player/:id', async (req, res) => {
   }
 });
 
+// Update player details
+router.put('/player/:id', async (req, res) => {
+  try {
+    const updatedPlayer = await LivePlayer.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    res.json(updatedPlayer);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+
 module.exports = router;
