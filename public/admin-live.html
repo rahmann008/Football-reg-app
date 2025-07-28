@@ -22,13 +22,13 @@
     <select id="teamFilter" onchange="filterTeams()">
       <option value="">All Teams</option>
     </select>
- Container"></div>
+ <div id="teamsContainer"></div>
 
   <script>
     let allTeams = [];
 
     async function fetchTeams() {
-      const res = await fetch('/api/live/teams');
+      const res = await fetch('https://football-tournament-api.onrender.com/api/live/teams');
       const data = await res.json();
       allTeams = data;
       populateTeamFilter();
@@ -90,7 +90,7 @@
     function createTeam() {
       const name = prompt('Enter team name:');
       if (!name) return;
-      fetch('/api/live/team', {
+      fetch('https://football-tournament-api.onrender.com/api/live/team', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name })
@@ -103,7 +103,7 @@
       const jerseyNumber = prompt('Jersey number:');
       const phoneNumber = prompt('Phone number:');
       if (!name) return;
-      fetch('/api/live/player', {
+      fetch('https://football-tournament-api.onrender.com/api/live/player', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ teamId, name, position, jerseyNumber, phoneNumber })
@@ -112,7 +112,7 @@
 
     function deletePlayer(playerId) {
       if (!confirm('Delete this player?')) return;
-      fetch(`/api/live/player/${playerId}`, { method: 'DELETE' }).then(fetchTeams);
+      fetch(`https://football-tournament-api.onrender.com/api/live/player/${playerId}`, { method: 'DELETE' }).then(fetchTeams);
     }
 
     fetchTeams();
