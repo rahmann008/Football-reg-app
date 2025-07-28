@@ -152,4 +152,34 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
+// GET /api/tournaments/:id/teams
+router.get('/api/tournament/:id/teams', async (req, res) => {
+  try {
+    const tournamentId = req.params.id;
+
+    // Fetch teams for the tournament
+    const teams = await Team.find({ tournament: tournamentId }).populate('players');
+
+    // Get all players assigned to teams
+    const assignedPlayerIds = teams.flatMap(team => team.players.map(p => p._id));
+
+    // Get unassigned players (not in any team)
+    const unassignedPlayers = await Player.find({
+      _id: { $nin: assignedPlayerIds }
+    });
+
+    res.json({
+      teams: teams.map(team => ({
+        name: team.name,
+        players: team.players.map(p => ({ name: p.name }))
+      })),
+      unassignedPlayers: unassignedPlayers.map(p => ({ name: p.name }))
+    });
+  } catch (err) {
+    console.error('Error fetching teams:', err);
+    res.status(500).json({ error: 'Failed to load team data' });
+  }
+});
+
+
 module.exports = router;
