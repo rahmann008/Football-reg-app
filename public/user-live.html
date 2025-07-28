@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Live Teams - User View</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f4f6f8;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 30px;
+      color: #2c3e50;
+    }
+
+    flex-end;
+      margin-bottom: 30px;
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 700px) {
+      .grid-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .team-card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      padding: 15px;
+    }
+
+    .team-header {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #34495e;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      font-size: 14px;
+    }
+
+    th {
+      background-color: #ecf0f1;
+      text-align: left;
+    }
+
+    .jersey-img {
+      display: block;
+      margin: 10px auto 0;
+      width: 100px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🏆 Football Tournament 2025</h1>
+
+  <div class="top-controls">
+    <select id="teamFilter" onchange="filterTeams()">
+      <option value="">All Teams</option>
+    </select>
+  </div>
+
+  <div id="teamsContainer" class="grid-container"></div>
+
+  <script>
+    const API_BASE = 'https://football-tournament-api.onrender.com/api/live';
+    let allTeams = [];
+    let selectedTeamId = '';
+
+    async function fetchTeams() {
+      const res = await fetch(`${API_BASE}/teams`);
+      const data = await res.json();
+      allTeams = data;
+      populateTeamFilter();
+      renderTeams(data);
+    }
+
+    function populateTeamFilter() {
+      const filter = document.getElementById('teamFilter');
+      filter.innerHTML = '<option value="">All Teams</option>';
+      allTeams.forEach(team => {
+        const option = document.createElement('option');
+        option.value = team._id;
+        option.textContent = team.name;
+        filter.appendChild(option);
+      });
+    }
+
+    function filterTeams() {
+      selectedTeamId = document.getElementById('teamFilter').value;
+      const filtered = selectedTeamId ? allTeams.filter(t => t._id === selectedTeamId) : allTeams;
+      renderTeams(filtered);
+    }
+
+    function renderTeams(teams) {
+      const container = document.getElementById('teamsContainer');
+      container.innerHTML = '';
+      teams.forEach(team => {
+        const div = document.createElement('div');
+        div.className = 'team-card';
+        div.innerHTML = `
+          <div class="team-header">${team.name}</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th><th>Position</th><th>Jersey No.</th><th>Phone</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${team.players.map(player => `
+                <tr>
+                  <td>${player.name}</td>
+                  <td>${player.position}</td>
+                  <td>${player.jerseyNumber}</td>
+                  <td>${player.phoneNumber}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          ${team.jerseyImageUrl ? `<img src="/images/jerseys/${team.jerseyImageUrl}" class="jersey-img" />` : ''}
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    fetchTeams();
+  </script>
+</body>
+</html>
