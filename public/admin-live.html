@@ -223,18 +223,24 @@ function editTeamName(teamId, currentName) {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: newName })
-  }).then(fetchTeams);
+  }).then(() => {
+    selectedTeamId = teamId; // keep the same team selected
+    fetchTeams();
+  });
 }
+
 
 function deleteTeam(teamId) {
   if (!confirm('Are you sure you want to delete this team and all its players?')) return;
   fetch(`${API_BASE}/team/${teamId}`, {
     method: 'DELETE'
   }).then(() => {
-    selectedTeamId = '';
+    selectedTeamId = ''; // reset to all teams
+    document.getElementById('teamFilter').value = '';
     fetchTeams();
   });
 }
+
 
 
     fetchTeams();
