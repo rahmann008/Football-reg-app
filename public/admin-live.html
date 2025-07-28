@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin - Live Teams</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .top-controls { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 20px; }
+    .team-table { border: 1px solid #ccc; margin-bottom: 40px; padding: 10px; }
+    .team-header { font-size: 20px; font-weight: bold; margin-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    .jersey-img { width: 100px; margin-top: 10px; }
+    button { padding: 6px 12px; }
+  </style>
+</head>
+<body>
+
+  <div class="top-controls">
+    <button onclick="createTeam()">Create Team</button>
+    <select id="teamFilter" onchange="filterTeams()">
+      <option value="">All Teams</option>
+    </select>
+ Container"></div>
+
+  <script>
+    let allTeams = [];
+
+    async function fetchTeams() {
+      const res = await fetch('/api/live/teams');
+      const data = await res.json();
+      allTeams = data;
+      populateTeamFilter();
+      renderTeams(data);
+    }
+
+    function populateTeamFilter() {
+      const filter = document.getElementById('teamFilter');
+      filter.innerHTML = '<option value="">All Teams</option>';
+      allTeams.forEach(team => {
+        const option = document.createElement('option');
+        option.value = team._id;
+        option.textContent = team.name;
+        filter.appendChild(option);
+      });
+    }
+
+    function filterTeams() {
+      const selectedId = document.getElementById('teamFilter').value;
+      const filtered = selectedId ? allTeams.filter(t => t._id === selectedId) : allTeams;
+      renderTeams(filtered);
+    }
+
+    function renderTeams(teams) {
+      const container = document.getElementById('teamsContainer');
+      container.innerHTML = '';
+      teams.forEach(team => {
+        const div = document.createElement('div');
+        div.className = 'team-table';
+        div.innerHTML = `
+          <div class="team-header">${team.name}</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th><th>Position</th><th>Jersey No.</th><th>Phone</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${team.players.map(player => `
+                <tr>
+                  <td>${player.name}</td>
+                  <td>${player.position}</td>
+                  <td>${player.jerseyNumber}</td>
+                  <td>${player.phoneNumber}</td>
+                  <td><button onclick="deletePlayer('${player._id}')">Delete</button></td>
+                </tr>
+              `).join('')}
+              <tr>
+                <td colspan="5"><button onclick="addPlayer('${team._id}')">Add Player</button></td>
+              </tr>
+            </tbody>
+          </table>
+          ${team.jerseyImageUrl ? `<img src="${team.jerseyImageUrl}" class="jersey-img" />` : ''}
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function createTeam() {
+      const name = prompt('Enter team name:');
+      if (!name) return;
+      fetch('/api/live/team', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      }).then(fetchTeams);
+    }
+
+    function addPlayer(teamId) {
+      const name = prompt('Player name:');
+      const position = prompt('Position:');
+      const jerseyNumber = prompt('Jersey number:');
+      const phoneNumber = prompt('Phone number:');
+      if (!name) return;
+      fetch('/api/live/player', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ teamId, name, position, jerseyNumber, phoneNumber })
+      }).then(fetchTeams);
+    }
+
+    function deletePlayer(playerId) {
+      if (!confirm('Delete this player?')) return;
+      fetch(`/api/live/player/${playerId}`, { method: 'DELETE' }).then(fetchTeams);
+    }
+
+    fetchTeams();
+  </script>
+</body>
+</html>

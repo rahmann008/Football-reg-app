@@ -23,6 +23,7 @@ const photoRoutes = require('./routes/photos');
 const signupRoutes = require('./routes/signup');
 const userRoutes = require('./routes/users');
 const teamRoutes = require('./routes/teams');
+const liveAdminRoutes = require('./routes/liveAdminRoutes');
 
 // Route Registration
 app.use('/api/players', playerRoutes);
@@ -31,6 +32,7 @@ app.use('/api/photos', photoRoutes);
 app.use('/api/signup', signupRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/teams', teamRoutes);
+app.use('/api/live', liveAdminRoutes);
 
 // Start Server
 const PORT = process.env.PORT || 5000;
