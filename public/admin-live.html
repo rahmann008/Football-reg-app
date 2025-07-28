@@ -97,7 +97,7 @@
 </head>
 <body>
 
-  <h1>🏆 Football Tournament 2025</h1>
+  <h1>🏆 NIVMS FUTSAL Tournament 2025</h1>
 
   <div class="top-controls">
     <button onclick="createTeam()">Create Team</button>
@@ -168,7 +168,15 @@
           </table>
           ${team.jerseyImageUrl ? `<img src="/images/jerseys/${team.jerseyImageUrl}" class="jersey-img" />` : ''}
         `;
-        container.appendChild(div);
+        if (selectedTeamId && team._id === selectedTeamId) {
+  div.innerHTML += `
+    <div style="text-align:center; margin-top:10px;">
+      <button onclick="editTeamName('${team._id}', '${team.name}')">Edit Team Name</button>
+      <button onclick="deleteTeam('${team._id}')">Delete Team</button>
+    </div>
+  `;
+}
+    container.appendChild(div);
       });
     }
 
@@ -200,6 +208,34 @@
       if (!confirm('Delete this player?')) return;
       fetch(`${API_BASE}/player/${playerId}`, { method: 'DELETE' }).then(fetchTeams);
     }
+let selectedTeamId = '';
+
+function filterTeams() {
+  selectedTeamId = document.getElementById('teamFilter').value;
+  const filtered = selectedTeamId ? allTeams.filter(t => t._id === selectedTeamId) : allTeams;
+  renderTeams(filtered);
+}
+
+function editTeamName(teamId, currentName) {
+  const newName = prompt('Enter new team name:', currentName);
+  if (!newName || newName === currentName) return;
+  fetch(`${API_BASE}/team/${teamId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: newName })
+  }).then(fetchTeams);
+}
+
+function deleteTeam(teamId) {
+  if (!confirm('Are you sure you want to delete this team and all its players?')) return;
+  fetch(`${API_BASE}/team/${teamId}`, {
+    method: 'DELETE'
+  }).then(() => {
+    selectedTeamId = '';
+    fetchTeams();
+  });
+}
+
 
     fetchTeams();
   </script>
