@@ -111,6 +111,7 @@
   <script>
     const API_BASE = 'https://football-tournament-api.onrender.com/api/live';
     let allTeams = [];
+    let selectedTeamId = '';
 
     async function fetchTeams() {
       const res = await fetch(`${API_BASE}/teams`);
@@ -132,10 +133,11 @@
     }
 
     function filterTeams() {
-      const selectedId = document.getElementById('teamFilter').value;
-      const filtered = selectedId ? allTeams.filter(t => t._id === selectedId) : allTeams;
-      renderTeams(filtered);
-    }
+  selectedTeamId = document.getElementById('teamFilter').value;
+  const filtered = selectedTeamId ? allTeams.filter(t => t._id === selectedTeamId) : allTeams;
+  renderTeams(filtered);
+}
+
 
     function renderTeams(teams) {
       const container = document.getElementById('teamsContainer');
@@ -208,7 +210,7 @@
       if (!confirm('Delete this player?')) return;
       fetch(`${API_BASE}/player/${playerId}`, { method: 'DELETE' }).then(fetchTeams);
     }
-let selectedTeamId = '';
+
 
 function filterTeams() {
   selectedTeamId = document.getElementById('teamFilter').value;
@@ -225,9 +227,11 @@ function editTeamName(teamId, currentName) {
     body: JSON.stringify({ name: newName })
   }).then(() => {
     selectedTeamId = teamId; // keep the same team selected
+    document.getElementById('teamFilter').value = teamId;
     fetchTeams();
   });
 }
+
 
 
 function deleteTeam(teamId) {
@@ -235,7 +239,7 @@ function deleteTeam(teamId) {
   fetch(`${API_BASE}/team/${teamId}`, {
     method: 'DELETE'
   }).then(() => {
-    selectedTeamId = ''; // reset to all teams
+    selectedTeamId = '';
     document.getElementById('teamFilter').value = '';
     fetchTeams();
   });
