@@ -18,7 +18,7 @@ mongoose.connect(process.env.MONGO_URI)
 
 // Route Imports
 const playerRoutes = require('./routes/players');
-const tournamentRoutes = require('./routes/tournament');
+const tournamentRoutes = require('./routes/tournaments');
 const photoRoutes = require('./routes/photos');
 const signupRoutes = require('./routes/signup');
 const userRoutes = require('./routes/users');
@@ -26,7 +26,7 @@ const teamRoutes = require('./routes/teams');
 
 // Route Registration
 app.use('/api/players', playerRoutes);
-app.use('/api/tournament', tournamentRoutes);
+app.use('/api/tournaments', tournamentRoutes);
 app.use('/api/photos', photoRoutes);
 app.use('/api/signup', signupRoutes);
 app.use('/api/users', userRoutes);
