@@ -25,6 +25,7 @@ const userRoutes = require('./routes/users');
 const teamRoutes = require('./routes/teams');
 const liveAdminRoutes = require('./routes/liveAdminRoutes');
 const fixtureRoutes = require('./routes/fixtures');
+const liveTeamRoutes = require('./routes/liveteams');
 
 
 // Route Registration
@@ -36,7 +37,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/teams', teamRoutes);
 app.use('/api/live', liveAdminRoutes);
 app.use('/api', fixtureRoutes);
-
+app.use('/api', liveTeamRoutes);
 
 // Start Server
 const PORT = process.env.PORT || 5000;
