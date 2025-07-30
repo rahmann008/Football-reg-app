@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  
- 
+
+<script src="https://cdnjs.cloudflares/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Admin - Live Teams</title>
-  <!--  jsPDF Library-->
-  https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js
   <style>
     body {
       font-family: 'Segoe UI', sans-serif;
@@ -185,9 +184,8 @@
           </table>
           ${team.jerseyImageUrl ? `<img src="/images/jerseys/${team.jerseyImageUrl}" class="jersey-img" />` : ''}
         `;
-        <div style="text-align:center; margin-top:10px;">
-  <button onclick="downloadTeamPDF('${team._id}')">Download Team PDF</button>
-</div>
+        
+<button onclick="downloadTeamPDF(this)">Download PDF</button>
 
         if (selectedTeamId && team._id === selectedTeamId) {
   div.innerHTML += `
@@ -280,60 +278,30 @@ function deleteTeam(teamId) {
 }
 
 
-async function downloadTeamPDF(teamId) {
-  const team = allTeams.find(t => t._id === teamId);
-  if (!team) return;
-
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF();
-
-  doc.setFontSize(16);
-  doc.text(`Team: ${team.name}`, 20, 20);
-
-  let y = 30;
-  team.players.forEach(player => {
-    doc.setFontSize(12);
-    doc.text(`Name: ${player.name}, Position: ${player.position}, Jersey No: ${player.jerseyNumber}, Phone: ${player.phoneNumber}`, 20, y);
-    y += 10;
-  });
-
-  doc.save(`${team.name}_details.pdf`);
-}
-
-function downloadAllTeamsPDF() {
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF();
-
-  let y = 20;
-  allTeams.forEach(team => {
-    doc.setFontSize(14);
-    doc.text(`Team: ${team.name}`, 20, y);
-    y += 10;
-
-    team.players.forEach(player => {
-      doc.setFontSize(11);
-      doc.text(`- ${player.name}, ${player.position}, #${player.jerseyNumber}, ${player.phoneNumber}`, 25, y);
-      y += 8;
-    });
-
-    y += 10;
-    if (y > 270) {
-      doc.addPage();
-      y = 20;
-    }
-  });
-
-  doc.save(`All_Teams_Details.pdf`);
-}
-
-
 
     fetchTeams();
   </script>
-  
-<div style="text-align:center; margin-top:30px;">
-  <button onclick="downloadAllTeamsPDF()">Download All Teams PDF</button>
-</div>
+  <script>
+function downloadTeamPDF(button) {
+  const teamTable = button.previousElementSibling;
+  html2pdf().from(teamTable).save('TeamDetails.pdf');
+}
+
+function downloadAllTeamsPDF() {
+  const allTables = document.querySelectorAll('.team-table');
+  const container = document.createElement('div');
+
+  allTables.forEach(table => {
+    const clone = table.cloneNode(true);
+    container.appendChild(clone);
+    container.appendChild(document.createElement('hr'));
+  });
+
+  html2pdf().from(container).save('AllTeamsDetails.pdf');
+}
+</script>
+
+<button id="downloadAllBtn" style="position: fixed; bottom: 20px; right: 20px;" onclick="downloadAllTeamsPDF()">Download All</button>
 
 </body>
 </html>
