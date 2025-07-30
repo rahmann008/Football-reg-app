@@ -1,191 +1,168 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
   <title>Fixture Generator</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 20px; }
-    .section { margin-bottom: 20px; }
-    .group-table { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
-    .group-table h3 { margin-top: 0; }
-    .team-list { margin-top: 10px; }
-    .team-list li { margin-bottom: 5px; }
-    .btn { padding: 5px 10px; margin-top: 10px; cursor: pointer; }
-    .btn-danger { color: red; cursor: pointer; margin-left: 10px; }
-    .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    .section {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 8px;
+    }
+    input, select {
+      padding: 10px;
+      margin-bottom: 15px;
+      width: 100%;
+      max-width: 400px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin-top: 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    .group-table {
+      margin-top: 20px;
+    }
+    .group-table h3 {
+      color: #34495e;
+    }
+    .group-table ul {
+      list-style: none;
+      padding: 0;
+    }
+    .group-table li {
+      background: #ecf0f1;
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 4px;
+    }
   </style>
 </head>
 <body>
-  <h1>Generate Tournament Fixtures</h1>
-
+  <h1>Fixture Generator</h1>
   <div class="section">
     <label for="tournamentType">Tournament Type:</label>
-    <select id="tournamentType">
+    <select id="tournamentType" onchange="updateForm()">
       <option value="">Select</option>
       <option value="league">League</option>
       <option value="knockout">Knockout</option>
       <option value="hybrid">Hybrid</option>
     </select>
+
+    <div id="configInputs"></div>
+    <button onclick="generateGroups()">Create Groups</button>
   </div>
 
-  <div class="section" id="leagueConfig" style="display:none;">
-    <label>Number of Groups:</label>
-    <input type="number" id="numGroups" min="1"><br><br>
-    <label>Max Teams per Group:</label>
-    <input type="number" id="teamsPerGroup" min="1"><br><br>
-    <div id="hybridExtra" style="display:none;">
-      <label>Teams advancing to Knockout per Group:</label>
-      <input type="number" id="knockoutTeamsPerGroup" min="1"><br><br>
-    </div>
-    <button class="btn" onclick="generateGroupTables()">Create Groups</button>
-  </div>
+  <div id="groupTables" class="section"></div>
 
-  <div class="section" id="knockoutConfig" style="display:none;">
-    <label>Number of Teams:</label>
-    <input type="number" id="knockoutTeams" min="2"><br><br>
-    <button class="btn" onclick="createKnockoutTable()">Create Knockout List</button>
+  <div class="section">
+    <button onclick="generateFixtures()">Generate Fixtures</button>
   </div>
-
-  <div id="groupTables" class="grid-container"></div>
-  <div id="knockoutTable" class="group-table" style="display:none;">
-    <h3>Knockout Teams</h3>
-    <ul id="knockoutTeamList" class="team-list"></ul>
-    <button class="btn" onclick="addKnockoutTeam()">Add Team</button>
-  </div>
-
-  <button class="btn" onclick="generateFixtures()">Generate Fixtures</button>
 
   <script>
     let allTeams = [];
     let availableTeams = [];
+    let groupData = [];
 
-    document.getElementById("tournamentType").addEventListener("change", function() {
-      const type = this.value;
-      document.getElementById("leagueConfig").style.display = (type === "league" || type === "hybrid") ? "block" : "none";
-      document.getElementById("knockoutConfig").style.display = (type === "knockout") ? "block" : "none";
-      document.getElementById("hybridExtra").style.display = (type === "hybrid") ? "block" : "none";
-      document.getElementById("groupTables").innerHTML = "";
-      document.getElementById("knockoutTable").style.display = "none";
-    });
-
-    function fetchTeams() {
-      fetch('/api/teams')
-        .then(res => res.json())
-        .then(data => {
-          allTeams = data.map(team => team.name);
-          availableTeams = [...allTeams];
-        });
+    async function fetchTeams() {
+      const res = await fetch('/api/teams');
+      const data = await res.json();
+      allTeams = data.map(team => team.name);
+      availableTeams = [...allTeams];
     }
 
-    function generateGroupTables() {
-      const numGroups = parseInt(document.getElementById("numGroups").value);
-      const teamsPerGroup = parseInt(document.getElementById("teamsPerGroup").value);
-      const container = document.getElementById("groupTables");
-      container.innerHTML = "";
+    function updateForm() {
+      const type = document.getElementById('tournamentType').value;
+      const container = document.getElementById('configInputs');
+      container.innerHTML = '';
 
-      for (let i = 0; i < numGroups; i++) {
-        const groupDiv = document.createElement("div");
-        groupDiv.className = "group-table";
-        groupDiv.id = "group-" + i;
-
-        const title = document.createElement("h3");
-        title.textContent = "Group " + String.fromCharCode(65 + i);
-        groupDiv.appendChild(title);
-
-        const ul = document.createElement("ul");
-        ul.className = "team-list";
-        groupDiv.appendChild(ul);
-
-        const btn = document.createElement("button");
-        btn.className = "btn";
-        btn.textContent = "Add Team";
-        btn.onclick = () => addTeamToGroup(i);
-        groupDiv.appendChild(btn);
-
-        container.appendChild(groupDiv);
+      if (type === 'league' || type === 'hybrid') {
+        container.innerHTML += '<label>Number of Groups:</label><input type="number" id="numGroups">';
+        container.innerHTML += '<label>Max Teams per Group:</label><input type="number" id="teamsPerGroup">';
+        if (type === 'hybrid') {
+          container.innerHTML += '<label>Teams Advancing to Knockout:</label><input type="number" id="teamsToKnockout">';
+        }
+      } else if (type === 'knockout') {
+        container.innerHTML += '<label>Number of Teams:</label><input type="number" id="numKnockoutTeams">';
       }
     }
 
-    function addTeamToGroup(groupIndex) {
-      const groupUl = document.querySelector("#group-" + groupIndex + " .team-list");
-      const select = document.createElement("select");
-      availableTeams.forEach(team => {
-        const option = document.createElement("option");
-        option.value = team;
-        option.textContent = team;
-        select.appendChild(option);
-      });
+    function generateGroups() {
+      const type = document.getElementById('tournamentType').value;
+      const groupContainer = document.getElementById('groupTables');
+      groupContainer.innerHTML = '';
+      groupData = [];
 
-      const confirmBtn = document.createElement("button");
-      confirmBtn.textContent = "Confirm";
-      confirmBtn.className = "btn";
-      confirmBtn.onclick = () => {
-        const selectedTeam = select.value;
-        const li = document.createElement("li");
-        li.textContent = selectedTeam;
+      if (type === 'league' || type === 'hybrid') {
+        const numGroups = parseInt(document.getElementById('numGroups').value);
+        const teamsPerGroup = parseInt(document.getElementById('teamsPerGroup').value);
 
-        const delBtn = document.createElement("span");
-        delBtn.textContent = "❌";
-        delBtn.className = "btn-danger";
-        delBtn.onclick = () => {
-          groupUl.removeChild(li);
-          availableTeams.push(selectedTeam);
-        };
-        li.appendChild(delBtn);
+        for (let i = 0; i < numGroups; i++) {
+          const groupName = `Group ${String.fromCharCode(65 + i)}`;
+          groupData.push({ name: groupName, teams: [] });
 
-        groupUl.appendChild(li);
-        availableTeams = availableTeams.filter(t => t !== selectedTeam);
-        select.remove();
-        confirmBtn.remove();
-      };
+          const div = document.createElement('div');
+          div.className = 'group-table';
+          div.innerHTML = `<h3>${groupName}</h3><ul id="group-${i}"></ul><button onclick="addTeamToGroup(${i})">Add Team</button>`;
+          groupContainer.appendChild(div);
+        }
+      } else if (type === 'knockout') {
+        const numTeams = parseInt(document.getElementById('numKnockoutTeams').value);
+        groupData.push({ name: 'Knockout', teams: [] });
 
-      groupUl.appendChild(select);
-      groupUl.appendChild(confirmBtn);
+        const div = document.createElement('div');
+        div.className = 'group-table';
+        div.innerHTML = `<h3>Knockout Teams</h3><ul id="group-0"></ul><button onclick="addTeamToGroup(0)">Add Team</button>`;
+        groupContainer.appendChild(div);
+      }
     }
 
-    function createKnockoutTable() {
-      document.getElementById("knockoutTable").style.display = "block";
-      document.getElementById("knockoutTeamList").innerHTML = "";
-    }
-
-    function addKnockoutTeam() {
-      const select = document.createElement("select");
-      availableTeams.forEach(team => {
-        const option = document.createElement("option");
-        option.value = team;
-        option.textContent = team;
-        select.appendChild(option);
-      });
-
-      const confirmBtn = document.createElement("button");
-      confirmBtn.textContent = "Confirm";
-      confirmBtn.className = "btn";
-      confirmBtn.onclick = () => {
-        const selectedTeam = select.value;
-        const li = document.createElement("li");
-        li.textContent = selectedTeam;
-
-        const delBtn = document.createElement("span");
-        delBtn.textContent = "❌";
-        delBtn.className = "btn-danger";
-        delBtn.onclick = () => {
-          document.getElementById("knockoutTeamList").removeChild(li);
-          availableTeams.push(selectedTeam);
-        };
-        li.appendChild(delBtn);
-
-        document.getElementById("knockoutTeamList").appendChild(li);
-        availableTeams = availableTeams.filter(t => t !== selectedTeam);
-        select.remove();
-        confirmBtn.remove();
-      };
-
-      document.getElementById("knockoutTeamList").appendChild(select);
-      document.getElementById("knockoutTeamList").appendChild(confirmBtn);
+    function addTeamToGroup(index) {
+      const teamName = prompt("Enter team name from available list:
+" + availableTeams.join(", "));
+      if (teamName && availableTeams.includes(teamName)) {
+        groupData[index].teams.push(teamName);
+        availableTeams = availableTeams.filter(t => t !== teamName);
+        const ul = document.getElementById(`group-${index}`);
+        const li = document.createElement('li');
+        li.textContent = teamName;
+        ul.appendChild(li);
+      } else {
+        alert("Invalid or already assigned team.");
+      }
     }
 
     function generateFixtures() {
-      alert("Fixture generation logic will be implemented here.");
+      console.log("Generating fixtures for:", groupData);
+      // Here you would send groupData to backend to generate and store fixtures
       window.location.href = "fixture.html";
     }
 
