@@ -34,7 +34,7 @@ app.use('/api/tournaments', tournamentRoutes);
 app.use('/api/photos', photoRoutes);
 app.use('/api/signup', signupRoutes);
 app.use('/api/users', userRoutes);
-app.use('/api/teams', teamRoutes);
+// app.use('/api/teams', teamRoutes);
 app.use('/api/live', liveAdminRoutes);
 app.use('/api', fixtureRoutes);
 app.use('/api', liveTeamRoutes);
