@@ -1,13 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-
-<script src="https://cdnjs.cloudflares/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Admin - Live Teams</title>
-  <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Admin - Live Teams</title>
+<style>
     body {
       font-family: 'Segoe UI', sans-serif;
       margin: 0;
@@ -106,21 +104,17 @@
   </style>
 </head>
 <body>
-
-  <h1>🏆 NIVMS FUTSAL Tournament 2025</h1>
-
-  <div class="top-controls">
-    <button onclick="createTeam()">Create Team</button>
-    <button onclick="window.location.href='fixture_generate.html'">Fixture Generate</button>
-    <button onclick="window.location.href='fixture.html'">Fixture</button>
-    <select id="teamFilter" onchange="filterTeams()">
-      <option value="">All Teams</option>
-    </select>
-  </div>
-
-  <div id="teamsContainer" class="grid-container"></div>
-
-  <script>
+<h1>🏆 NIVMS FUTSAL Tournament 2025</h1>
+<div class="top-controls">
+<button onclick="createTeam()">Create Team</button>
+<button onclick="window.location.href='fixture_generate.html'">Fixture Generate</button>
+<button onclick="window.location.href='fixture.html'">Fixture</button>
+<select id="teamFilter" onchange="filterTeams()">
+<option value="">All Teams</option>
+</select>
+</div>
+<div class="grid-container" id="teamsContainer"></div>
+<script>
     const API_BASE = 'https://football-tournament-api.onrender.com/api/live';
     let allTeams = [];
     let selectedTeamId = '';
@@ -184,9 +178,6 @@
           </table>
           ${team.jerseyImageUrl ? `<img src="/images/jerseys/${team.jerseyImageUrl}" class="jersey-img" />` : ''}
         `;
-        
-/* <button onclick="downloadTeamPDF(this)">Download PDF</button>
- */
         if (selectedTeamId && team._id === selectedTeamId) {
   div.innerHTML += `
     <div style="text-align:center; margin-top:10px;">
@@ -281,10 +272,14 @@ function deleteTeam(teamId) {
 
     fetchTeams();
   </script>
-  <script>
+<button id="downloadAllBtn" onclick="downloadAllTeamsPDF()" style="position: fixed; bottom: 20px; right: 20px;">Download All</button><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
 function downloadTeamPDF(button) {
   const teamTable = button.previousElementSibling;
-  html2pdf().from(teamTable).save('TeamDetails.pdf');
+  const container = document.createElement('div');
+  const clone = teamTable.cloneNode(true);
+  container.appendChild(clone);
+  html2pdf().from(container).save('TeamDetails.pdf');
 }
 
 function downloadAllTeamsPDF() {
@@ -300,8 +295,5 @@ function downloadAllTeamsPDF() {
   html2pdf().from(container).save('AllTeamsDetails.pdf');
 }
 </script>
-
-<button id="downloadAllBtn" style="position: fixed; bottom: 20px; right: 20px;" onclick="downloadAllTeamsPDF()">Download All</button>
-
 </body>
 </html>
