@@ -103,7 +103,7 @@
     }
   </style>
 </head>
-<body><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<body>
 <h1>🏆 NIVMS FUTSAL Tournament 2025</h1>
 <div class="top-controls">
 <button onclick="createTeam()">Create Team</button>
@@ -272,7 +272,7 @@ function deleteTeam(teamId) {
 
     fetchTeams();
   </script>
-<button id="downloadAllBtn" onclick="downloadAllTeamsPDF()" style="position: fixed; bottom: 20px; right: 20px;">Download All</button><script>
+<button id="downloadAllBtn" onclick="downloadAllTeamsPDF()" style="position: fixed; bottom: 20px; right: 20px;">Download All</button><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script><script>
 function downloadTeamPDF(button) {
   const teamCard = button.closest('.team-card');
   const clone = teamCard.cloneNode(true);
@@ -284,7 +284,8 @@ function downloadTeamPDF(button) {
     filename: 'TeamDetails.pdf',
     image: { type: 'jpeg', quality: 0.98 },
     html2canvas: { scale: 2 },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
   }).from(container).save();
 }
 
@@ -292,10 +293,12 @@ function downloadAllTeamsPDF() {
   const allCards = document.querySelectorAll('.team-card');
   const container = document.createElement('div');
 
-  allCards.forEach(card => {
+  allCards.forEach((card, index) => {
     const clone = card.cloneNode(true);
-    container.appendChild(clone);
-    container.appendChild(document.createElement('hr'));
+    const wrapper = document.createElement('div');
+    wrapper.style.pageBreakAfter = 'always';
+    wrapper.appendChild(clone);
+    container.appendChild(wrapper);
   });
 
   html2pdf().set({
@@ -303,7 +306,8 @@ function downloadAllTeamsPDF() {
     filename: 'AllTeamsDetails.pdf',
     image: { type: 'jpeg', quality: 0.98 },
     html2canvas: { scale: 2 },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
   }).from(container).save();
 }
 </script></body>
