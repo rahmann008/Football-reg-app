@@ -103,7 +103,7 @@
     }
   </style>
 </head>
-<body>
+<body><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <h1>🏆 NIVMS FUTSAL Tournament 2025</h1>
 <div class="top-controls">
 <button onclick="createTeam()">Create Team</button>
@@ -173,7 +173,6 @@
               `).join('')}
               <tr>
                 <td colspan="5"><button onclick="addPlayer('${team._id}')">Add Player</button></td>
-                <td colspan="25"><button onclick="downloadTeamPDF(this)">Download PDF</button></td>
               </tr>
             </tbody>
           </table>
@@ -273,37 +272,39 @@ function deleteTeam(teamId) {
 
     fetchTeams();
   </script>
-<button id="downloadAllBtn" onclick="downloadAllTeamsPDF()" style="position: fixed; bottom: 20px; right: 20px;">Download All</button><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script>
+<button id="downloadAllBtn" onclick="downloadAllTeamsPDF()" style="position: fixed; bottom: 20px; right: 20px;">Download All</button><script>
 function downloadTeamPDF(button) {
-  const teamSection = button.previousElementSibling;
-  const clone = teamSection.cloneNode(true);
+  const teamCard = button.closest('.team-card');
+  const clone = teamCard.cloneNode(true);
   const container = document.createElement('div');
   container.appendChild(clone);
-  html2pdf().from(container).save('TeamDetails.pdf');
+
+  html2pdf().set({
+    margin: 10,
+    filename: 'TeamDetails.pdf',
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  }).from(container).save();
 }
 
 function downloadAllTeamsPDF() {
-  const allTables = document.querySelectorAll('.team-table');
+  const allCards = document.querySelectorAll('.team-card');
   const container = document.createElement('div');
 
-  allTables.forEach(table => {
-    const section = document.createElement('div');
-    const clone = table.cloneNode(true);
-    section.appendChild(clone);
-
-    const jerseyImg = table.parentElement.querySelector('img');
-    if (jerseyImg) {
-      const imgClone = jerseyImg.cloneNode(true);
-      section.insertBefore(imgClone, section.firstChild);
-    }
-
-    container.appendChild(section);
+  allCards.forEach(card => {
+    const clone = card.cloneNode(true);
+    container.appendChild(clone);
     container.appendChild(document.createElement('hr'));
   });
 
-  html2pdf().from(container).save('AllTeamsDetails.pdf');
+  html2pdf().set({
+    margin: 10,
+    filename: 'AllTeamsDetails.pdf',
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2 },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  }).from(container).save();
 }
-</script>
-</body>
+</script></body>
 </html>
