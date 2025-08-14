@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>Fixture Generator</title>
+<style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .section { margin-bottom: 20px; }
+    .group-table { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; }
+    .group-table h3 { margin-top: 0; }
+    .team-list { margin-top: 10px; }
+    .team-list li { margin-bottom: 5px; }
+    .btn { padding: 5px 10px; margin-top: 10px; cursor: pointer; }
+    .btn-danger { color: red; cursor: pointer; margin-left: 10px; }
+    .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  </style>
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 20px;
+    color: #333;
+}
+h1, h2 {
+    color: #2c3e50;
+}
+.container {
+    max-width: 1200px;
+    margin: auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+}
+.section {
+    margin-bottom: 30px;
+}
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+select, input[type="number"] {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+button {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    margin-top: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+button:hover {
+    background-color: #2980b9;
+}
+.group-table {
+    margin-top: 20px;
+}
+.group-table h3 {
+    margin-bottom: 10px;
+}
+.group-table ul {
+    list-style: none;
+    padding: 0;
+}
+.group-table li {
+    background: #ecf0f1;
+    margin-bottom: 5px;
+    padding: 10px;
+    border-radius: 5px;
+}
+.team-select {
+    margin-top: 10px;
+}
+@media (max-width: 768px) {
+    .container {
+        padding: 15px;
+    }
+}
+</style></head>
+<body>
+<h1>Generate Tournament Fixtures</h1>
+<div class="section">
+<label for="tournamentType">Tournament Type:</label>
+<select id="tournamentType">
+<option value="">Select</option>
+<option value="league">League</option>
+<option value="knockout">Knockout</option>
+<option value="hybrid">Hybrid</option>
+</select>
+</div>
+<div class="section" id="leagueConfig" style="display:none;">
+<label>Number of Groups:</label>
+<input id="numGroups" min="1" type="number"/><br/><br/>
+<label>Max Teams per Group:</label>
+<input id="teamsPerGroup" min="1" type="number"/><br/><br/>
+<div id="hybridExtra" style="display:none;">
+<label>Teams advancing to Knockout per Group:</label>
+<input id="knockoutTeamsPerGroup" min="1" type="number"/><br/><br/>
+</div>
+<button class="btn" onclick="generateGroupTables()">Create Groups</button>
+</div>
+<div class="section" id="knockoutConfig" style="display:none;">
+<label>Number of Teams:</label>
+<input id="knockoutTeams" min="2" type="number"/><br/><br/>
+<button class="btn" onclick="createKnockoutTable()">Create Knockout List</button>
+</div>
+<div class="grid-container" id="groupTables"></div>
+<div class="group-table" id="knockoutTable" style="display:none;">
+<h3>Knockout Teams</h3>
+<ul class="team-list" id="knockoutTeamList"></ul>
+<button class="btn" onclick="addKnockoutTeam()">Add Team</button>
+</div>
+<button class="btn" onclick="generateFixtures()">Generate Fixtures</button>
+<script>
+    let allTeams = [];
+    let availableTeams = [];
+
+    document.getElementById("tournamentType").addEventListener("change", function() {
+      const type = this.value;
+      document.getElementById("leagueConfig").style.display = (type === "league" || type === "hybrid") ? "block" : "none";
+      document.getElementById("knockoutConfig").style.display = (type === "knockout") ? "block" : "none";
+      document.getElementById("hybridExtra").style.display = (type === "hybrid") ? "block" : "none";
+      document.getElementById("groupTables").innerHTML = "";
+      document.getElementById("knockoutTable").style.display = "none";
+    });
+
+    function fetchTeams() {
+      fetch('/api/teams')
+        .then(res => res.json())
+        .then(data => {
+          allTeams = data.map(team => team.name);
+          availableTeams = [...allTeams];
+        });
+    }
+
+    function generateGroupTables() {
+      const numGroups = parseInt(document.getElementById("numGroups").value);
+      const teamsPerGroup = parseInt(document.getElementById("teamsPerGroup").value);
+      const container = document.getElementById("groupTables");
+      container.innerHTML = "";
+
+      for (let i = 0; i < numGroups; i++) {
+        const groupDiv = document.createElement("div");
+        groupDiv.className = "group-table";
+        groupDiv.id = "group-" + i;
+
+        const title = document.createElement("h3");
+        title.textContent = "Group " + String.fromCharCode(65 + i);
+        groupDiv.appendChild(title);
+
+        const ul = document.createElement("ul");
+        ul.className = "team-list";
+        groupDiv.appendChild(ul);
+
+        const btn = document.createElement("button");
+        btn.className = "btn";
+        btn.textContent = "Add Team";
+        btn.onclick = () => addTeamToGroup(i);
+        groupDiv.appendChild(btn);
+
+        container.appendChild(groupDiv);
+      }
+    }
+
+    function addTeamToGroup(groupIndex) {
+      const groupUl = document.querySelector("#group-" + groupIndex + " .team-list");
+      const select = document.createElement("select");
+      availableTeams.forEach(team => {
+        const option = document.createElement("option");
+        option.value = team;
+        option.textContent = team;
+        select.appendChild(option);
+      });
+
+      const confirmBtn = document.createElement("button");
+      confirmBtn.textContent = "Confirm";
+      confirmBtn.className = "btn";
+      confirmBtn.onclick = () => {
+        const selectedTeam = select.value;
+        const li = document.createElement("li");
+        li.textContent = selectedTeam;
+
+        const delBtn = document.createElement("span");
+        delBtn.textContent = "❌";
+        delBtn.className = "btn-danger";
+        delBtn.onclick = () => {
+          groupUl.removeChild(li);
+          availableTeams.push(selectedTeam);
+        };
+        li.appendChild(delBtn);
+
+        groupUl.appendChild(li);
+        availableTeams = availableTeams.filter(t => t !== selectedTeam);
+        select.remove();
+        confirmBtn.remove();
+      };
+
+      groupUl.appendChild(select);
+      groupUl.appendChild(confirmBtn);
+    }
+
+    function createKnockoutTable() {
+      document.getElementById("knockoutTable").style.display = "block";
+      document.getElementById("knockoutTeamList").innerHTML = "";
+    }
+
+    function addKnockoutTeam() {
+      const select = document.createElement("select");
+      availableTeams.forEach(team => {
+        const option = document.createElement("option");
+        option.value = team;
+        option.textContent = team;
+        select.appendChild(option);
+      });
+
+      const confirmBtn = document.createElement("button");
+      confirmBtn.textContent = "Confirm";
+      confirmBtn.className = "btn";
+      confirmBtn.onclick = () => {
+        const selectedTeam = select.value;
+        const li = document.createElement("li");
+        li.textContent = selectedTeam;
+
+        const delBtn = document.createElement("span");
+        delBtn.textContent = "❌";
+        delBtn.className = "btn-danger";
+        delBtn.onclick = () => {
+          document.getElementById("knockoutTeamList").removeChild(li);
+          availableTeams.push(selectedTeam);
+        };
+        li.appendChild(delBtn);
+
+        document.getElementById("knockoutTeamList").appendChild(li);
+        availableTeams = availableTeams.filter(t => t !== selectedTeam);
+        select.remove();
+        confirmBtn.remove();
+      };
+
+      document.getElementById("knockoutTeamList").appendChild(select);
+      document.getElementById("knockoutTeamList").appendChild(confirmBtn);
+    }
+
+    function generateFixtures() {
+      alert("Fixture generation logic will be implemented here.");
+      window.location.href = "fixture.html";
+    }
+
+    fetchTeams();
+  
+function removeTeamFromGroup(button) {
+    const li = button.parentElement;
+    const teamName = li.firstChild.textContent.trim();
+    li.remove();
+
+    const availableList = document.getElementById("availableTeams");
+    if (availableList) {
+        const option = document.createElement("option");
+        option.value = teamName;
+        option.textContent = teamName;
+        availableList.appendChild(option);
+    }
+}
+</script>
+</body>
+</html>
