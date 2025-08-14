@@ -134,7 +134,7 @@ button:hover {
     });
 
     function fetchTeams() {
-      fetch('https://football-tournament-api.onrender.com/api/teams')
+      fetch('/api/teams')
         .then(res => res.json())
         .then(data => {
           allTeams = data.map(team => team.name);
