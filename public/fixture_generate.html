@@ -269,6 +269,25 @@ function removeTeamFromGroup(button) {
         availableList.appendChild(option);
     }
 }
+
+function removeTeamFromGroup(groupIndex, teamName) {
+    const groupDiv = document.getElementById(`group-${groupIndex}`);
+    const teamItems = groupDiv.querySelectorAll("li");
+    teamItems.forEach(item => {
+        if (item.textContent.includes(teamName)) {
+            item.remove();
+        }
+    });
+
+    // Add back to available teams
+    const availableSelect = document.getElementById("availableTeams");
+    if (availableSelect) {
+        const option = document.createElement("option");
+        option.value = teamName;
+        option.textContent = teamName;
+        availableSelect.appendChild(option);
+    }
+}
 </script>
 </body>
 </html>
