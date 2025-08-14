@@ -121,172 +121,29 @@ button:hover {
 </div>
 <button class="btn" onclick="generateFixtures()">Generate Fixtures</button>
 <script>
-    let allTeams = [];
-    let availableTeams = [];
+let allTeams = [];
+let availableTeams = [];
 
-    document.getElementById("tournamentType").addEventListener("change", function() {
-      const type = this.value;
-      document.getElementById("leagueConfig").style.display = (type === "league" || type === "hybrid") ? "block" : "none";
-      document.getElementById("knockoutConfig").style.display = (type === "knockout") ? "block" : "none";
-      document.getElementById("hybridExtra").style.display = (type === "hybrid") ? "block" : "none";
-      document.getElementById("groupTables").innerHTML = "";
-      document.getElementById("knockoutTable").style.display = "none";
-    });
-
-    function fetchTeams() {
-      fetch('/api/teams')
+window.onload = function() {
+    fetch('/api/teams')
         .then(res => res.json())
         .then(data => {
-          allTeams = data.map(team => team.name);
-          availableTeams = [...allTeams];
+            allTeams = data.map(team => team.name);
+            availableTeams = [...allTeams];
+            populateAvailableTeams();
         });
-    }
+};
 
-    function generateGroupTables() {
-      const numGroups = parseInt(document.getElementById("numGroups").value);
-      const teamsPerGroup = parseInt(document.getElementById("teamsPerGroup").value);
-      const container = document.getElementById("groupTables");
-      container.innerHTML = "";
-
-      for (let i = 0; i < numGroups; i++) {
-        const groupDiv = document.createElement("div");
-        groupDiv.className = "group-table";
-        groupDiv.id = "group-" + i;
-
-        const title = document.createElement("h3");
-        title.textContent = "Group " + String.fromCharCode(65 + i);
-        groupDiv.appendChild(title);
-
-        const ul = document.createElement("ul");
-        ul.className = "team-list";
-        groupDiv.appendChild(ul);
-
-        const btn = document.createElement("button");
-        btn.className = "btn";
-        btn.textContent = "Add Team";
-        btn.onclick = () => addTeamToGroup(i);
-        groupDiv.appendChild(btn);
-
-        container.appendChild(groupDiv);
-      }
-    }
-
-    function addTeamToGroup(groupIndex) {
-      const groupUl = document.querySelector("#group-" + groupIndex + " .team-list");
-      const select = document.createElement("select");
-      availableTeams.forEach(team => {
-        const option = document.createElement("option");
+function populateAvailableTeams() {
+    const select = document.getElementById('availableTeams');
+    if (!select) return;
+    select.innerHTML = '';
+    availableTeams.forEach(team => {
+        const option = document.createElement('option');
         option.value = team;
         option.textContent = team;
         select.appendChild(option);
-      });
-
-      const confirmBtn = document.createElement("button");
-      confirmBtn.textContent = "Confirm";
-      confirmBtn.className = "btn";
-      confirmBtn.onclick = () => {
-        const selectedTeam = select.value;
-        const li = document.createElement("li");
-        li.textContent = selectedTeam;
-
-        const delBtn = document.createElement("span");
-        delBtn.textContent = "❌";
-        delBtn.className = "btn-danger";
-        delBtn.onclick = () => {
-          groupUl.removeChild(li);
-          availableTeams.push(selectedTeam);
-        };
-        li.appendChild(delBtn);
-
-        groupUl.appendChild(li);
-        availableTeams = availableTeams.filter(t => t !== selectedTeam);
-        select.remove();
-        confirmBtn.remove();
-      };
-
-      groupUl.appendChild(select);
-      groupUl.appendChild(confirmBtn);
-    }
-
-    function createKnockoutTable() {
-      document.getElementById("knockoutTable").style.display = "block";
-      document.getElementById("knockoutTeamList").innerHTML = "";
-    }
-
-    function addKnockoutTeam() {
-      const select = document.createElement("select");
-      availableTeams.forEach(team => {
-        const option = document.createElement("option");
-        option.value = team;
-        option.textContent = team;
-        select.appendChild(option);
-      });
-
-      const confirmBtn = document.createElement("button");
-      confirmBtn.textContent = "Confirm";
-      confirmBtn.className = "btn";
-      confirmBtn.onclick = () => {
-        const selectedTeam = select.value;
-        const li = document.createElement("li");
-        li.textContent = selectedTeam;
-
-        const delBtn = document.createElement("span");
-        delBtn.textContent = "❌";
-        delBtn.className = "btn-danger";
-        delBtn.onclick = () => {
-          document.getElementById("knockoutTeamList").removeChild(li);
-          availableTeams.push(selectedTeam);
-        };
-        li.appendChild(delBtn);
-
-        document.getElementById("knockoutTeamList").appendChild(li);
-        availableTeams = availableTeams.filter(t => t !== selectedTeam);
-        select.remove();
-        confirmBtn.remove();
-      };
-
-      document.getElementById("knockoutTeamList").appendChild(select);
-      document.getElementById("knockoutTeamList").appendChild(confirmBtn);
-    }
-
-    function generateFixtures() {
-      alert("Fixture generation logic will be implemented here.");
-      window.location.href = "fixture.html";
-    }
-
-    fetchTeams();
-  
-function removeTeamFromGroup(button) {
-    const li = button.parentElement;
-    const teamName = li.firstChild.textContent.trim();
-    li.remove();
-
-    const availableList = document.getElementById("availableTeams");
-    if (availableList) {
-        const option = document.createElement("option");
-        option.value = teamName;
-        option.textContent = teamName;
-        availableList.appendChild(option);
-    }
-}
-
-function removeTeamFromGroup(groupIndex, teamName) {
-    const groupDiv = document.getElementById(`group-${groupIndex}`);
-    const teamItems = groupDiv.querySelectorAll("li");
-    teamItems.forEach(item => {
-        if (item.textContent.includes(teamName)) {
-            item.remove();
-        }
     });
-
-    // Add back to available teams
-    const availableSelect = document.getElementById("availableTeams");
-    if (availableSelect) {
-        const option = document.createElement("option");
-        option.value = teamName;
-        option.textContent = teamName;
-        availableSelect.appendChild(option);
-    }
 }
 </script>
 </body>
