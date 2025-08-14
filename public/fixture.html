@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Football Tournament Fixtures</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    .fixture-section {
+      margin: 20px auto;
+      max-width: 800px;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      padding: 20px;
+    }
+    .group-title {
+      font-size: 1.2em;
+      margin-bottom: 10px;
+      color: #34495e;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 5px;
+    }
+    .match {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px dashed #ddd;
+    }
+    .match:last-child {
+      border-bottom: none;
+    }
+    .match span {
+      flex: 1;
+      text-align: center;
+      color: #2c3e50;
+    }
+    @media (max-width: 600px) {
+      .match {
+        flex-direction: column;
+        align-items: center;
+      }
+      .match span {
+        margin: 5px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Football Tournament Fixtures</h1>
+  <div id="fixturesContainer"></div>
+
+  <script>
+    async function loadFixtures() {
+      try {
+        const response = await fetch('/api/fixtures');
+        const fixtures = await response.json();
+
+        const container = document.getElementById('fixturesContainer');
+        const groupedFixtures = {};
+
+        fixtures.forEach(fixture => {
+          const key = fixture.groupName || fixture.round || 'Uncategorized';
+          if (!groupedFixtures[key]) groupedFixtures[key] = [];
+          groupedFixtures[key].push(fixture);
+        });
+
+        for (const group in groupedFixtures) {
+          const section = document.createElement('div');
+          section.className = 'fixture-section';
+
+          const title = document.createElement('div');
+          title.className = 'group-title';
+          title.textContent = group;
+          section.appendChild(title);
+
+          groupedFixtures[group].forEach(match => {
+            const matchDiv = document.createElement('div');
+            matchDiv.className = 'match';
+
+            const teamA = document.createElement('span');
+            teamA.textContent = match.teamA?.name || 'Team A';
+
+            const vs = document.createElement('span');
+            vs.textContent = 'vs';
+
+            const teamB = document.createElement('span');
+            teamB.textContent = match.teamB?.name || 'Team B';
+
+            const round = document.createElement('span');
+            round.textContent = match.round || '';
+
+            const date = document.createElement('span');
+            date.textContent = match.matchDate ? new Date(match.matchDate).toLocaleDateString() : '';
+
+            matchDiv.appendChild(teamA);
+            matchDiv.appendChild(vs);
+            matchDiv.appendChild(teamB);
+            if (round.textContent) matchDiv.appendChild(round);
+            if (date.textContent) matchDiv.appendChild(date);
+
+            section.appendChild(matchDiv);
+          });
+
+          container.appendChild(section);
+        }
+      } catch (error) {
+        console.error('Error loading fixtures:', error);
+      }
+    }
+
+    loadFixtures();
+  </script>
+</body>
+</html>
