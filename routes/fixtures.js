@@ -1,47 +1,57 @@
+
 const express = require('express');
 const router = express.Router();
 const Fixture = require('../models/Fixture');
-const MatchResult = require('../models/MatchResult');
+const LiveTeam = require('../models/LiveTeam');
 
-// Create a new fixture
-router.post('/fixtures', async (req, res) => {
-  try {
-    const fixture = new Fixture(req.body);
-    await fixture.save();
-    res.status(201).json(fixture);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
+// Route to generate fixtures dynamically
+router.post('/generate-fixtures', async (req, res) => {
+  const { tournamentType, groups } = req.body;
 
-// Get all fixtures
-router.get('/fixtures', async (req, res) => {
   try {
-    const fixtures = await Fixture.find().populate('teamA teamB');
-    res.json(fixtures);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+    const fixtures = [];
 
-// Create a match result
-router.post('/match-results', async (req, res) => {
-  try {
-    const result = new MatchResult(req.body);
-    await result.save();
-    res.status(201).json(result);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
+    for (const groupName in groups) {
+      const teamIds = groups[groupName]; // Array of LiveTeam ObjectIds
 
-// Get all match results
-router.get('/match-results', async (req, res) => {
-  try {
-    const results = await MatchResult.find().populate('fixtureId goalScorers.playerId goalScorers.teamId');
-    res.json(results);
+      // League or Hybrid: Round-robin
+      if (tournamentType === 'League' || tournamentType === 'Hybrid') {
+        for (let i = 0; i < teamIds.length; i++) {
+          for (let j = i + 1; j < teamIds.length; j++) {
+            const fixture = new Fixture({
+              teamA: teamIds[i],
+              teamB: teamIds[j],
+              groupName,
+              matchType: 'group',
+              status: 'scheduled',
+            });
+            await fixture.save();
+            fixtures.push(fixture);
+          }
+        }
+      }
+
+      // Knockout or Hybrid: First round knockout
+      if (tournamentType === 'Knockout' || tournamentType === 'Hybrid') {
+        const shuffled = [...teamIds].sort(() => 0.5 - Math.random());
+        for (let i = 0; i < shuffled.length; i += 2) {
+          const fixture = new Fixture({
+            teamA: shuffled[i],
+            teamB: shuffled[i + 1] || null,
+            groupName,
+            matchType: 'knockout',
+            status: 'scheduled',
+          });
+          await fixture.save();
+          fixtures.push(fixture);
+        }
+      }
+    }
+
+    res.json({ fixtures });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: 'Fixture generation failed' });
   }
 });
 

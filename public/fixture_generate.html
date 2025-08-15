@@ -249,11 +249,11 @@ button:hover {
       document.getElementById("knockoutTeamList").appendChild(confirmBtn);
     }
 
-    function generateFixtures() {
+    /* function generateFixtures() {
       alert("Fixture generation logic will be implemented here.");
       window.location.href = "fixture.html";
     }
-
+ */
     fetchTeams();
   
 function removeTeamFromGroup(button) {
@@ -270,5 +270,34 @@ function removeTeamFromGroup(button) {
     }
 }
 </script>
+
+<script>
+document.getElementById('generateBtn').addEventListener('click', async () => {
+  const tournamentType = document.getElementById('tournamentType').value;
+  const groups = {};
+
+  document.querySelectorAll('.group-container').forEach(groupDiv => {
+    const groupName = groupDiv.dataset.group;
+    const teamList = Array.from(groupDiv.querySelectorAll('.team-name')).map(el => el.dataset.teamid);
+    groups[groupName] = teamList;
+  });
+
+  try {
+    const response = await fetch('/api/generate-fixtures', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tournamentType, groups }),
+    });
+
+    const data = await response.json();
+    localStorage.setItem('generatedFixtures', JSON.stringify(data.fixtures));
+    window.location.href = 'fixture.html';
+  } catch (error) {
+    console.error('Error generating fixtures:', error);
+    alert('Failed to generate fixtures. Please try again.');
+  }
+});
+</script>
+
 </body>
 </html>
