@@ -1,28 +1,15 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcrypt');
 
 const userSchema = new mongoose.Schema({
-  name: String,
-  fatherName: String,
+  name: { type: String, required: true, trim: true },
+  fatherName: { type: String, trim: true, default: '' },
   dob: Date,
-  idType: String,
-  idNumber: String,
-  phone: String,
-  password: String,
-  isAdmin: { type: Boolean, default: false }
-});
-
-// Hash password before saving
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
-  try {
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password, salt);
-    next();
-  } catch (err) {
-    next(err);
-  }
-});
+  idType: { type: String, trim: true, default: '' },
+  idNumber: { type: String, required: true, trim: true, index: true },
+  phone: { type: String, trim: true, default: '' },
+  password: { type: String, required: true },
+  isAdmin: { type: Boolean, default: false },
+  isSuperAdmin: { type: Boolean, default: false }
+}, { timestamps: true });
 
 module.exports = mongoose.model('User', userSchema);
-

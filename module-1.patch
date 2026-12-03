@@ -1,0 +1,1247 @@
+--- /home/oai/share/football-app-audit/server.js	2026-12-03 17:28:27.255072559 +0000
++++ server.js	2026-12-03 17:33:25.084924996 +0000
+@@ -1,22 +1,14 @@
+-
+ const express = require('express');
+ const mongoose = require('mongoose');
+ const cors = require('cors');
++const path = require('path');
+ require('dotenv').config();
+ 
+ const app = express();
+ 
+-// Middleware
+ app.use(cors());
+-app.use(express.json());
+-app.use(express.static('public'));
+-
+-// MongoDB Connection
+-mongoose.connect(process.env.MONGO_URI)
+-  .then(() => console.log('MongoDB connected'))
+-  .catch(err => console.error('MongoDB connection error:', err));
++app.use(express.json({ limit: '1mb' }));
+ 
+-// Route Imports
+ const playerRoutes = require('./routes/players');
+ const tournamentRoutes = require('./routes/tournaments');
+ const photoRoutes = require('./routes/photos');
+@@ -27,24 +19,42 @@
+ const fixtureRoutes = require('./routes/fixtures');
+ const liveTeamRoutes = require('./routes/liveteams');
+ 
++app.get('/api/health', (req, res) => {
++  res.json({
++    status: 'ok',
++    database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected'
++  });
++});
+ 
+-// Route Registration
+ app.use('/api/players', playerRoutes);
+ app.use('/api/tournaments', tournamentRoutes);
++// Backward-compatible alias for existing pages using the singular path.
++app.use('/api/tournament', tournamentRoutes);
++app.use('/api/teams', teamRoutes);
+ app.use('/api/photos', photoRoutes);
+ app.use('/api/signup', signupRoutes);
+ app.use('/api/users', userRoutes);
+-// app.use('/api/teams', teamRoutes);
+ app.use('/api/live', liveAdminRoutes);
+ app.use('/api', fixtureRoutes);
+ app.use('/api', liveTeamRoutes);
+ 
+-// Start Server
+-const PORT = process.env.PORT || 5000;
+-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+-
++app.use(express.static(path.join(__dirname, 'public')));
+ 
+ app.get('/', (req, res) => {
+-  res.send('Server is running');
++  res.sendFile(path.join(__dirname, 'public', 'Index.html'));
+ });
+ 
++const PORT = process.env.PORT || 5000;
++
++mongoose.connect(process.env.MONGO_URI, {
++  useNewUrlParser: true,
++  useUnifiedTopology: true
++})
++  .then(() => console.log('MongoDB connected'))
++  .catch((err) => console.error('MongoDB connection error:', err.message));
++
++if (require.main === module) {
++  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
++}
++
++module.exports = app;
+--- /home/oai/share/football-app-audit/models/Tournament.js	2026-12-03 17:28:46.426018010 +0000
++++ models/Tournament.js	2026-12-03 17:33:25.085924992 +0000
+@@ -1,14 +1,33 @@
+ const mongoose = require('mongoose');
+ 
+ const tournamentSchema = new mongoose.Schema({
+-  
+-name: { type: String, required: true },
+-  type: { type: String, required: true }, 
+-  location: String,
++  name: { type: String, required: true, trim: true },
++  // Football side size, retained for compatibility with the existing UI (3's, 5's, etc.).
++  type: { type: String, required: true, trim: true },
++  format: {
++    type: String,
++    enum: ['league', 'knockout', 'hybrid'],
++    default: 'league'
++  },
++  location: { type: String, trim: true, default: '' },
+   startDate: { type: Date, required: true },
+   endDate: { type: Date, required: true },
+-  description: String
++  description: { type: String, trim: true, default: '' },
++  logoUrl: { type: String, trim: true, default: '' },
++  status: {
++    type: String,
++    enum: ['draft', 'upcoming', 'ongoing', 'completed', 'cancelled'],
++    default: 'draft'
++  },
++  // Optional now; this supports organizer ownership when authentication is upgraded.
++  organizer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null }
++}, { timestamps: true });
+ 
+-});
++tournamentSchema.path('endDate').validate(function validateDateRange(endDate) {
++  return !this.startDate || !endDate || endDate >= this.startDate;
++}, 'End date must be on or after the start date.');
++
++tournamentSchema.index({ startDate: 1 });
++tournamentSchema.index({ organizer: 1, status: 1 });
+ 
+ module.exports = mongoose.model('Tournament', tournamentSchema);
+--- /home/oai/share/football-app-audit/models/Team.js	2026-12-03 17:28:47.429014634 +0000
++++ models/Team.js	2026-12-03 17:33:25.086924988 +0000
+@@ -1,12 +1,13 @@
+ const mongoose = require('mongoose');
+ 
+ const teamSchema = new mongoose.Schema({
+-  name: String,
++  name: { type: String, required: true, trim: true },
+   players: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Player' }],
+-  tournament: { type: mongoose.Schema.Types.ObjectId, ref: 'Tournament' },
++  tournament: { type: mongoose.Schema.Types.ObjectId, ref: 'Tournament', default: null },
+   captain: { type: mongoose.Schema.Types.ObjectId, ref: 'Player', default: null },
+-  viceCaptain: { type: mongoose.Schema.Types.ObjectId, ref: 'Player', default: null }
++  viceCaptain: { type: mongoose.Schema.Types.ObjectId, ref: 'Player', default: null }
++}, { timestamps: true });
+ 
+-});
++teamSchema.index({ tournament: 1, name: 1 });
+ 
+ module.exports = mongoose.model('Team', teamSchema);
+--- /home/oai/share/football-app-audit/models/User.js	2026-12-03 17:28:45.398021469 +0000
++++ models/User.js	2026-12-03 17:34:15.807730170 +0000
+@@ -1,28 +1,15 @@
+ const mongoose = require('mongoose');
+-const bcrypt = require('bcrypt');
+ 
+ const userSchema = new mongoose.Schema({
+-  name: String,
+-  fatherName: String,
++  name: { type: String, required: true, trim: true },
++  fatherName: { type: String, trim: true, default: '' },
+   dob: Date,
+-  idType: String,
+-  idNumber: String,
+-  phone: String,
+-  password: String,
+-  isAdmin: { type: Boolean, default: false }
+-});
+-
+-// Hash password before saving
+-userSchema.pre('save', async function (next) {
+-  if (!this.isModified('password')) return next();
+-  try {
+-    const salt = await bcrypt.genSalt(10);
+-    this.password = await bcrypt.hash(this.password, salt);
+-    next();
+-  } catch (err) {
+-    next(err);
+-  }
+-});
++  idType: { type: String, trim: true, default: '' },
++  idNumber: { type: String, required: true, trim: true, index: true },
++  phone: { type: String, trim: true, default: '' },
++  password: { type: String, required: true },
++  isAdmin: { type: Boolean, default: false },
++  isSuperAdmin: { type: Boolean, default: false }
++}, { timestamps: true });
+ 
+ module.exports = mongoose.model('User', userSchema);
+-
+--- /home/oai/share/football-app-audit/routes/tournaments.js	2026-12-03 17:28:33.445058040 +0000
++++ routes/tournaments.js	2026-12-03 17:33:25.087924985 +0000
+@@ -1,185 +1,211 @@
+-
+ const express = require('express');
++const mongoose = require('mongoose');
+ const router = express.Router();
+ const Tournament = require('../models/Tournament');
+ const Team = require('../models/Team');
+ const Player = require('../models/Player');
+ 
+-// Create a new tournament
+-/* router.post('/', async (req, res) => {
+-  try {
+-    const tournament = new Tournament(req.body);
+-    await tournament.save();
+-    res.status(201).json(tournament);
+-  } catch (error) {
+-    res.status(400).json({ error: error.message });
+-  }
+-}); */
++const isValidId = (value) => mongoose.Types.ObjectId.isValid(value);
++const allowedFields = [
++  'name', 'type', 'format', 'location', 'startDate', 'endDate',
++  'description', 'logoUrl', 'status', 'organizer'
++];
++
++function pickTournamentFields(body) {
++  return allowedFields.reduce((result, field) => {
++    if (body[field] !== undefined) result[field] = body[field];
++    return result;
++  }, {});
++}
+ 
+-// router.post('/', async (req, res) => {
+ router.post('/', async (req, res) => {
+   try {
+-    const { name, type, location, startDate, endDate, description } = req.body;
+-
+-    // Manual validation
+-    if (!name || !type || !startDate || !endDate) {
+-      return res.status(400).json({ error: "Missing required fields: name, type, startDate, endDate" });
++    const payload = pickTournamentFields(req.body);
++    if (!payload.name || !payload.type || !payload.startDate || !payload.endDate) {
++      return res.status(400).json({
++        error: 'name, type, startDate and endDate are required'
++      });
+     }
+ 
+-    const tournament = new Tournament({
+-      name,
+-      type,
+-      location,
+-      startDate,
+-      endDate,
+-      description
+-    });
+-
+-    await tournament.save();
+-    res.status(201).json(tournament);
+-  } catch (error) {
+-    console.error("Error creating tournament:", error);
+-    res.status(400).json({ error: error.message });
+-  }
+-});
+-
+-
+-// Update tournament details
+-router.put('/', async (req, res) => {
+-  try {
+-    const tournament = await Tournament.findOneAndUpdate({}, req.body, { new: true });
+-    res.status(200).json(tournament);
++    const tournament = await Tournament.create(payload);
++    return res.status(201).json(tournament);
+   } catch (error) {
+-    res.status(400).json({ error: error.message });
++    return res.status(400).json({ error: error.message });
+   }
+ });
+ 
+-// Get a single tournament (currently returns the first one)
++// List tournaments. Optional filters: year, status and organizer.
+ router.get('/', async (req, res) => {
+   try {
+-    const tournament = await Tournament.findOne({});
+-    res.status(200).json(tournament);
++    const query = {};
++
++    if (req.query.year) {
++      const year = Number.parseInt(req.query.year, 10);
++      if (!Number.isInteger(year)) {
++        return res.status(400).json({ error: 'year must be a valid number' });
++      }
++      query.startDate = {
++        $gte: new Date(Date.UTC(year, 0, 1)),
++        $lt: new Date(Date.UTC(year + 1, 0, 1))
++      };
++    }
++
++    if (req.query.status) query.status = req.query.status;
++    if (req.query.organizer) query.organizer = req.query.organizer;
++
++    const tournaments = await Tournament.find(query).sort({ startDate: -1, name: 1 });
++    return res.json(tournaments);
+   } catch (error) {
+-    res.status(500).send(error);
++    return res.status(500).json({ error: error.message });
+   }
+ });
+ 
+-// Get tournaments by year
+-//router.get('//by-year/:year', async (req, res) => {
+-router.get('/by-year/:year', async (req, res) => {  
++router.get('/by-year/:year', async (req, res) => {
+   try {
+-    const year = parseInt(req.params.year);
+-    const start = new Date(`${year}-01-01`);
+-    const end = new Date(`${year}-12-31`);
++    const year = Number.parseInt(req.params.year, 10);
++    if (!Number.isInteger(year)) {
++      return res.status(400).json({ error: 'year must be a valid number' });
++    }
++
+     const tournaments = await Tournament.find({
+-      startDate: { $gte: start, $lte: end }
+-    });
+-    res.status(200).json(tournaments);
++      startDate: {
++        $gte: new Date(Date.UTC(year, 0, 1)),
++        $lt: new Date(Date.UTC(year + 1, 0, 1))
++      }
++    }).sort({ startDate: 1, name: 1 });
++
++    return res.json(tournaments);
+   } catch (error) {
+-    res.status(500).send(error);
++    return res.status(500).json({ error: error.message });
+   }
+ });
+ 
+-// Get teams by tournament ID
+-router.get('/teams/by-tournament/:id', async (req, res) => {
++router.get('/:id/teams', async (req, res) => {
+   try {
+-   const teams = await Team.find({ tournamentId: req.params.id }).populate('players')
+-   .populate('captain')
+-  .populate('viceCaptain');
+-    
+-/* const teams = await Team.find({ tournament: req.params.id })
+-  .populate('players')
+-  .populate('captain')
+-  .populate('viceCaptain');
+- */
+-   res.status(200).json(teams);
++    if (!isValidId(req.params.id)) {
++      return res.status(400).json({ error: 'Invalid tournament ID' });
++    }
++
++    const tournament = await Tournament.findById(req.params.id);
++    if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
++
++    const teams = await Team.find({ tournament: tournament._id })
++      .populate('players')
++      .populate('captain')
++      .populate('viceCaptain')
++      .sort({ name: 1 });
++
++    // A permanent player may join different tournaments, but only one team in this tournament.
++    const assignedPlayerIds = teams.flatMap((team) => team.players.map((player) => player._id));
++    const unassignedPlayers = await Player.find({
++      _id: { $nin: assignedPlayerIds }
++    }).sort({ name: 1 });
++
++    return res.json({ tournament, teams, unassignedPlayers });
+   } catch (error) {
+-    res.status(500).send(error);
++    return res.status(500).json({ error: error.message });
+   }
+ });
+ 
+-// Create a new team
+-router.post('/teams', async (req, res) => {
++router.post('/:id/teams', async (req, res) => {
+   try {
+-    const { name, tournamentId } = req.body;
+-    const team = new Team({ name, tournamentId, players: [] });
+-    await team.save();
+-    res.status(201).json(team);
++    if (!isValidId(req.params.id)) {
++      return res.status(400).json({ error: 'Invalid tournament ID' });
++    }
++
++    const name = String(req.body.name || '').trim();
++    if (!name) return res.status(400).json({ error: 'Team name is required' });
++
++    const tournament = await Tournament.findById(req.params.id);
++    if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
++
++    const duplicate = await Team.findOne({
++      tournament: tournament._id,
++      name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')
++    });
++    if (duplicate) {
++      return res.status(409).json({ error: 'A team with this name already exists in the tournament' });
++    }
++
++    const team = await Team.create({ name, tournament: tournament._id, players: [] });
++    return res.status(201).json(team);
+   } catch (error) {
+-    res.status(400).json({ error: error.message });
++    return res.status(400).json({ error: error.message });
+   }
+ });
+ 
+-// Get unassigned players for a tournament
+-router.get('/players/unassigned/:tournamentId', async (req, res) => {
++router.get('/:id', async (req, res) => {
+   try {
+-    const teams = await Team.find({ tournamentId: req.params.tournamentId });
+-    const assignedPlayerIds = teams.flatMap(team => team.players);
+-    const unassignedPlayers = await Player.find({ _id: { $nin: assignedPlayerIds } });
+-    res.status(200).json(unassignedPlayers);
++    if (!isValidId(req.params.id)) {
++      return res.status(400).json({ error: 'Invalid tournament ID' });
++    }
++    const tournament = await Tournament.findById(req.params.id);
++    if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
++    return res.json(tournament);
+   } catch (error) {
+-    res.status(500).send(error);
++    return res.status(500).json({ error: error.message });
+   }
+ });
+ 
+-// Add player to a team
+-router.post('/teams/:teamId/add-player', async (req, res) => {
++router.put('/:id', async (req, res) => {
+   try {
+-    const { playerId } = req.body;
+-    const team = await Team.findById(req.params.teamId);
+-    if (!team.players.includes(playerId)) {
+-      team.players.push(playerId);
+-      await team.save();
++    if (!isValidId(req.params.id)) {
++      return res.status(400).json({ error: 'Invalid tournament ID' });
+     }
+-    res.status(200).json(team);
++    const tournament = await Tournament.findByIdAndUpdate(
++      req.params.id,
++      pickTournamentFields(req.body),
++      { new: true, runValidators: true }
++    );
++    if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
++    return res.json(tournament);
+   } catch (error) {
+-    res.status(400).json({ error: error.message });
++    return res.status(400).json({ error: error.message });
+   }
+ });
+ 
+-
+-// Delete a tournament by ID
+-router.delete('/:id', async (req, res) => {
++// Legacy update contract: callers must now supply _id to avoid modifying an arbitrary tournament.
++router.put('/', async (req, res) => {
++  if (!req.body._id) {
++    return res.status(400).json({ error: '_id is required when updating at this path' });
++  }
++  req.params.id = req.body._id;
+   try {
+-    const result = await Tournament.findByIdAndDelete(req.params.id);
+-    if (!result) {
+-      return res.status(404).json({ error: 'Tournament not found' });
+-    }
+-    res.status(200).json({ message: 'Tournament deleted successfully' });
++    const tournament = await Tournament.findByIdAndUpdate(
++      req.params.id,
++      pickTournamentFields(req.body),
++      { new: true, runValidators: true }
++    );
++    if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
++    return res.json(tournament);
+   } catch (error) {
+-    console.error('Error deleting tournament:', error);
+-    res.status(500).json({ error: error.message });
++    return res.status(400).json({ error: error.message });
+   }
+ });
+ 
+-// GET /api/tournaments/:id/teams
+-router.get('/api/tournament/:id/teams', async (req, res) => {
++router.delete('/:id', async (req, res) => {
+   try {
+-    const tournamentId = req.params.id;
+-
+-    // Fetch teams for the tournament
+-    const teams = await Team.find({ tournament: tournamentId }).populate('players');
++    if (!isValidId(req.params.id)) {
++      return res.status(400).json({ error: 'Invalid tournament ID' });
++    }
+ 
+-    // Get all players assigned to teams
+-    const assignedPlayerIds = teams.flatMap(team => team.players.map(p => p._id));
++    const teamCount = await Team.countDocuments({ tournament: req.params.id });
++    if (teamCount > 0 && req.query.cascade !== 'true') {
++      return res.status(409).json({
++        error: 'Tournament has teams. Remove them first or use cascade=true.'
++      });
++    }
+ 
+-    // Get unassigned players (not in any team)
+-    const unassignedPlayers = await Player.find({
+-      _id: { $nin: assignedPlayerIds }
+-    });
++    if (req.query.cascade === 'true') {
++      await Team.deleteMany({ tournament: req.params.id });
++    }
+ 
+-    res.json({
+-      teams: teams.map(team => ({
+-        name: team.name,
+-        players: team.players.map(p => ({ name: p.name }))
+-      })),
+-      unassignedPlayers: unassignedPlayers.map(p => ({ name: p.name }))
+-    });
+-  } catch (err) {
+-    console.error('Error fetching teams:', err);
+-    res.status(500).json({ error: 'Failed to load team data' });
++    const tournament = await Tournament.findByIdAndDelete(req.params.id);
++    if (!tournament) return res.status(404).json({ error: 'Tournament not found' });
++    return res.json({ message: 'Tournament deleted successfully' });
++  } catch (error) {
++    return res.status(500).json({ error: error.message });
+   }
+ });
+ 
+-
+ module.exports = router;
+--- /home/oai/share/football-app-audit/routes/teams.js	2026-12-03 17:28:43.256028676 +0000
++++ routes/teams.js	2026-12-03 17:33:25.087924985 +0000
+@@ -1,140 +1,188 @@
+-
+ const express = require('express');
++const mongoose = require('mongoose');
+ const router = express.Router();
+ const Team = require('../models/Team');
+ const Player = require('../models/Player');
++const Tournament = require('../models/Tournament');
++
++const isValidId = (value) => mongoose.Types.ObjectId.isValid(value);
++
++async function populateTeam(query) {
++  return query.populate('players').populate('captain').populate('viceCaptain');
++}
+ 
+-// GET available players not assigned to any team
+ router.get('/available-players', async (req, res) => {
+   try {
+-    const assignedPlayers = await Team.aggregate([
+-      { $unwind: "$players" },
+-      { $group: { _id: null, allPlayers: { $addToSet: "$players" } } }
+-    ]);
+-    const assignedIds = Array.isArray(assignedPlayers) && assignedPlayers.length > 0
+-      ? assignedPlayers[0].allPlayers
+-      : [];
+-    const availablePlayers = await Player.find({ _id: { $nin: assignedIds } });
+-    res.json(availablePlayers);
+-  } catch (err) {
+-    res.status(500).json({ error: err.message });
++    const teamFilter = {};
++    if (req.query.tournamentId) {
++      if (!isValidId(req.query.tournamentId)) {
++        return res.status(400).json({ error: 'Invalid tournament ID' });
++      }
++      teamFilter.tournament = req.query.tournamentId;
++    }
++
++    const teams = await Team.find(teamFilter).select('players');
++    const assignedIds = teams.flatMap((team) => team.players);
++    const availablePlayers = await Player.find({ _id: { $nin: assignedIds } }).sort({ name: 1 });
++    return res.json(availablePlayers);
++  } catch (error) {
++    return res.status(500).json({ error: error.message });
+   }
+ });
+ 
+-// GET teams by tournament ID
+ router.get('/by-tournament/:tournamentId', async (req, res) => {
+   try {
+-    const teams = await Team.find({ tournament: req.params.tournamentId })
+-      .populate('players')
+-      .populate('captain')
+-      .populate('viceCaptain');
+-    res.json(teams);
+-  } catch (err) {
+-    res.status(500).json({ error: err.message });
++    if (!isValidId(req.params.tournamentId)) {
++      return res.status(400).json({ error: 'Invalid tournament ID' });
++    }
++    const teams = await populateTeam(
++      Team.find({ tournament: req.params.tournamentId }).sort({ name: 1 })
++    );
++    return res.json(teams);
++  } catch (error) {
++    return res.status(500).json({ error: error.message });
++  }
++});
++
++router.get('/', async (req, res) => {
++  try {
++    const query = {};
++    if (req.query.tournamentId) {
++      if (!isValidId(req.query.tournamentId)) {
++        return res.status(400).json({ error: 'Invalid tournament ID' });
++      }
++      query.tournament = req.query.tournamentId;
++    }
++    const teams = await populateTeam(Team.find(query).sort({ name: 1 }));
++    return res.json(teams);
++  } catch (error) {
++    return res.status(500).json({ error: error.message });
+   }
+ });
+ 
+-// GET team by ID
+ router.get('/:id', async (req, res) => {
+   try {
+-    const team = await Team.findById(req.params.id)
+-      .populate('players')
+-      .populate('captain')
+-      .populate('viceCaptain');
++    if (!isValidId(req.params.id)) return res.status(400).json({ error: 'Invalid team ID' });
++    const team = await populateTeam(Team.findById(req.params.id));
+     if (!team) return res.status(404).json({ error: 'Team not found' });
+-    res.json(team);
+-  } catch (err) {
+-    res.status(500).json({ error: err.message });
++    return res.json(team);
++  } catch (error) {
++    return res.status(500).json({ error: error.message });
+   }
+ });
+ 
+-// GET all teams
+-router.get('/', async (req, res) => {
++router.post('/', async (req, res) => {
+   try {
+-    const teams = await Team.find().populate('players');
+-    res.json(teams);
+-  } catch (err) {
+-    res.status(500).json({ error: err.message });
++    const name = String(req.body.name || '').trim();
++    const tournamentId = req.body.tournamentId || req.body.tournament || null;
++    if (!name) return res.status(400).json({ error: 'Team name is required' });
++
++    if (tournamentId) {
++      if (!isValidId(tournamentId)) return res.status(400).json({ error: 'Invalid tournament ID' });
++      const exists = await Tournament.exists({ _id: tournamentId });
++      if (!exists) return res.status(404).json({ error: 'Tournament not found' });
++    }
++
++    const team = await Team.create({ name, tournament: tournamentId, players: [] });
++    return res.status(201).json(team);
++  } catch (error) {
++    return res.status(400).json({ error: error.message });
+   }
+ });
+ 
+-// Update team name
+ router.put('/:id', async (req, res) => {
+   try {
+-    const team = await Team.findByIdAndUpdate(req.params.id, { name: req.body.name }, { new: true });
+-    res.json(team);
+-  } catch (err) {
+-    res.status(500).json({ error: err.message });
++    if (!isValidId(req.params.id)) return res.status(400).json({ error: 'Invalid team ID' });
++    const name = String(req.body.name || '').trim();
++    if (!name) return res.status(400).json({ error: 'Team name is required' });
++    const team = await Team.findByIdAndUpdate(req.params.id, { name }, { new: true, runValidators: true });
++    if (!team) return res.status(404).json({ error: 'Team not found' });
++    return res.json(team);
++  } catch (error) {
++    return res.status(400).json({ error: error.message });
+   }
+ });
+ 
+-// Add player to team
+ router.post('/:id/players', async (req, res) => {
+   try {
+-    const playerId = req.body.playerId;
+-    const existingTeam = await Team.findOne({ players: playerId });
+-    if (existingTeam) {
+-      return res.status(400).json({ error: 'Player is already assigned to another team.' });
++    const { playerId } = req.body;
++    if (!isValidId(req.params.id) || !isValidId(playerId)) {
++      return res.status(400).json({ error: 'Invalid team or player ID' });
+     }
++
+     const team = await Team.findById(req.params.id);
+-    if (!team) {
+-      return res.status(404).json({ error: 'Team not found.' });
++    if (!team) return res.status(404).json({ error: 'Team not found' });
++    if (!await Player.exists({ _id: playerId })) return res.status(404).json({ error: 'Player not found' });
++
++    const assignmentQuery = { players: playerId, _id: { $ne: team._id } };
++    if (team.tournament) assignmentQuery.tournament = team.tournament;
++    const existingTeam = await Team.findOne(assignmentQuery);
++    if (existingTeam) {
++      return res.status(409).json({ error: 'Player is already assigned to another team in this tournament' });
+     }
+-    team.players.push(playerId);
+-    await team.save();
+-    res.json(team);
+-  } catch (err) {
+-    res.status(500).json({ error: err.message });
++
++    if (!team.players.some((id) => id.toString() === playerId)) {
++      team.players.push(playerId);
++      await team.save();
++    }
++    return res.json(await populateTeam(Team.findById(team._id)));
++  } catch (error) {
++    return res.status(500).json({ error: error.message });
+   }
+ });
+ 
+-// Remove player from team
+ router.delete('/:id/players/:playerId', async (req, res) => {
+   try {
++    if (!isValidId(req.params.id) || !isValidId(req.params.playerId)) {
++      return res.status(400).json({ error: 'Invalid team or player ID' });
++    }
+     const team = await Team.findById(req.params.id);
+-    team.players.pull(req.params.playerId);
+-    await team.save();
+-    res.json(team);
+-  } catch (err) {
+-    res.status(500).json({ error: err.message });
+-  }
+-});
++    if (!team) return res.status(404).json({ error: 'Team not found' });
+ 
+-// Create a new team with tournamentId
+-router.post('/', async (req, res) => {
+-  try {
+-    const team = new Team({
+-      name: req.body.name,
+-      tournament: req.body.tournamentId,
+-      players: []
+-    });
++    team.players.pull(req.params.playerId);
++    if (team.captain && team.captain.toString() === req.params.playerId) team.captain = null;
++    if (team.viceCaptain && team.viceCaptain.toString() === req.params.playerId) team.viceCaptain = null;
+     await team.save();
+-    res.json(team);
+-  } catch (err) {
+-    res.status(500).json({ error: err.message });
++    return res.json(await populateTeam(Team.findById(team._id)));
++  } catch (error) {
++    return res.status(500).json({ error: error.message });
+   }
+ });
+ 
+-// Set captain and vice-captain
+ router.put('/:id/roles', async (req, res) => {
+-  const { captainId, viceCaptainId } = req.body;
+-  if (captainId === viceCaptainId) {
+-    return res.status(400).json({ error: 'Captain and Vice-Captain cannot be the same player.' });
+-  }
+   try {
++    const { captainId, viceCaptainId } = req.body;
++    if (!isValidId(req.params.id) || !isValidId(captainId) || !isValidId(viceCaptainId)) {
++      return res.status(400).json({ error: 'Invalid team or player ID' });
++    }
++    if (captainId === viceCaptainId) {
++      return res.status(400).json({ error: 'Captain and vice-captain cannot be the same player' });
++    }
++
+     const team = await Team.findById(req.params.id);
+     if (!team) return res.status(404).json({ error: 'Team not found' });
+-    const isCaptainInTeam = team.players.some(p => p.toString() === captainId);
+-    const isViceInTeam = team.players.some(p => p.toString() === viceCaptainId);
+-    if (!isCaptainInTeam || !isViceInTeam) {
+-      return res.status(400).json({ error: 'Both players must be part of the team.' });
++    const members = team.players.map((id) => id.toString());
++    if (!members.includes(captainId) || !members.includes(viceCaptainId)) {
++      return res.status(400).json({ error: 'Both role holders must be members of the team' });
+     }
++
+     team.captain = captainId;
+     team.viceCaptain = viceCaptainId;
+     await team.save();
+-    res.json({ message: 'Roles updated successfully', team });
+-  } catch (err) {
+-    res.status(500).json({ error: err.message });
++    return res.json(await populateTeam(Team.findById(team._id)));
++  } catch (error) {
++    return res.status(500).json({ error: error.message });
++  }
++});
++
++router.delete('/:id', async (req, res) => {
++  try {
++    if (!isValidId(req.params.id)) return res.status(400).json({ error: 'Invalid team ID' });
++    const team = await Team.findByIdAndDelete(req.params.id);
++    if (!team) return res.status(404).json({ error: 'Team not found' });
++    return res.json({ message: 'Team deleted successfully' });
++  } catch (error) {
++    return res.status(500).json({ error: error.message });
+   }
+ });
+ 
+--- /home/oai/share/football-app-audit/routes/signup.js	2026-12-03 17:28:41.209035135 +0000
++++ routes/signup.js	2026-12-03 17:34:42.086553829 +0000
+@@ -1,41 +1,35 @@
+ const express = require('express');
++const { hashPassword } = require('../utils/passwords');
+ const router = express.Router();
+ const User = require('../models/User');
+ 
+-// POST /api/signup
+ router.post('/', async (req, res) => {
+   try {
+-    const {
+-      name,
+-      fatherName,
+-      dob,
+-      idType,
+-      idNumber,
+-      phone,
+-      password
+-    } = req.body;
+-
+-    if (!password || password.length < 6) {
+-      return res.status(400).json({ error: 'Password must be at least 6 characters long' });
++    const { name, fatherName, dob, idType, idNumber, phone, password } = req.body;
++    if (!name || !idNumber || !password) {
++      return res.status(400).json({ error: 'name, idNumber and password are required' });
++    }
++    if (password.length < 8) {
++      return res.status(400).json({ error: 'Password must be at least 8 characters long' });
++    }
++    if (await User.exists({ idNumber: idNumber.trim() })) {
++      return res.status(409).json({ error: 'An account with this ID number already exists' });
+     }
+ 
+-    const user = new User({
+-      name,
+-      fatherName,
+-      dob,
+-      idType,
+-      idNumber,
++    const hashedPassword = await hashPassword(password);
++    await User.create({
++      name, fatherName, dob, idType,
++      idNumber: idNumber.trim(),
+       phone,
+-      password,
+-      isAdmin: false
++      password: hashedPassword,
++      isAdmin: false,
++      isSuperAdmin: false
+     });
+ 
+-    await user.save();
+-    res.status(201).json({ message: 'Signup successful. Awaiting admin approval.' });
++    return res.status(201).json({ message: 'Signup successful.' });
+   } catch (error) {
+-    res.status(400).json({ error: error.message });
++    return res.status(400).json({ error: error.message });
+   }
+ });
+ 
+ module.exports = router;
+-
+--- /home/oai/share/football-app-audit/routes/users.js	2026-12-03 17:28:34.819054649 +0000
++++ routes/users.js	2026-12-03 17:35:31.723403923 +0000
+@@ -1,102 +1,84 @@
+ const express = require('express');
++const { hashPassword, verifyPassword } = require('../utils/passwords');
+ const router = express.Router();
+ const User = require('../models/User');
+ 
+-// GET all users
+ router.get('/', async (req, res) => {
+   try {
+-    const users = await User.find({}, '-password'); // exclude password
+-    res.json(users);
+-  } catch (err) {
+-    res.status(500).json({ error: err.message });
++    const users = await User.find({}, '-password').sort({ name: 1 });
++    return res.json(users);
++  } catch (error) {
++    return res.status(500).json({ error: error.message });
+   }
+ });
+ 
+-// PUT to update admin status
+ router.put('/:id/admin', async (req, res) => {
+   try {
+-    const { isAdmin } = req.body;
+-    const user = await User.findByIdAndUpdate(req.params.id, { isAdmin }, { new: true });
+-    res.json(user);
+-  } catch (err) {
+-    res.status(400).json({ error: err.message });
+-  }
+-});
+-
+-router.delete('/:id', async (req, res) => {
+-  try {
+-    await User.findByIdAndDelete(req.params.id);
+-    res.json({ message: 'User deleted' });
+-  } catch (err) {
+-    res.status(500).json({ error: err.message });
++    const user = await User.findByIdAndUpdate(
++      req.params.id,
++      { isAdmin: Boolean(req.body.isAdmin) },
++      { new: true, runValidators: true }
++    ).select('-password');
++    if (!user) return res.status(404).json({ error: 'User not found' });
++    return res.json(user);
++  } catch (error) {
++    return res.status(400).json({ error: error.message });
+   }
+ });
+ 
+-// Reset Password button
+-const bcrypt = require('bcrypt');
+-
+-// PUT /api/users/:id/password - Reset user password
+ router.put('/:id/password', async (req, res) => {
+   try {
+     const { password } = req.body;
+-    if (!password || password.length < 6) {
+-      return res.status(400).json({ error: 'Password must be at least 6 characters long' });
++    if (!password || password.length < 8) {
++      return res.status(400).json({ error: 'Password must be at least 8 characters long' });
+     }
+-
+-    const hashedPassword = await bcrypt.hash(password, 10);
+-    const user = await User.findByIdAndUpdate(
+-      req.params.id,
+-      { password: hashedPassword },
+-      { new: true }
+-    );
+-
++    const hashedPassword = await hashPassword(password);
++    const user = await User.findByIdAndUpdate(req.params.id, { password: hashedPassword });
+     if (!user) return res.status(404).json({ error: 'User not found' });
+-
+-    res.json({ message: 'Password reset successfully' });
+-  } catch (err) {
+-    res.status(500).json({ error: err.message });
++    return res.json({ message: 'Password reset successfully' });
++  } catch (error) {
++    return res.status(500).json({ error: error.message });
+   }
+ });
+ 
+-//const bcrypt = require('bcrypt');
+-
+ router.post('/login', async (req, res) => {
+-  const { idNumber, password } = req.body;
+   try {
+-    const user = await User.findOne({ idNumber });
++    const { idNumber, password } = req.body;
++    if (!idNumber || !password) {
++      return res.status(400).json({ error: 'idNumber and password are required' });
++    }
++    const user = await User.findOne({ idNumber: idNumber.trim() });
+     if (!user) return res.status(401).json({ error: 'Invalid credentials' });
+ 
+-    const isMatch = await bcrypt.compare(password, user.password);
+-    if (!isMatch) return res.status(401).json({ error: 'Invalid credentials' });
++    const verification = await verifyPassword(password, user.password);
++    if (verification.passwordResetRequired) {
++      return res.status(409).json({ error: 'Password reset required for this legacy account' });
++    }
++    if (!verification.valid) return res.status(401).json({ error: 'Invalid credentials' });
++    if (verification.needsRehash) {
++      user.password = await hashPassword(password);
++      await user.save();
++    }
+ 
+-    res.json({ message: 'Login successful', isAdmin: user.isAdmin });
+-  } catch (err) {
+-    res.status(500).json({ error: err.message });
++    return res.json({
++      message: 'Login successful',
++      userId: user._id,
++      isAdmin: user.isAdmin,
++      isSuperAdmin: user.isSuperAdmin
++    });
++  } catch (error) {
++    return res.status(500).json({ error: error.message });
+   }
+ });
+ 
+-//const bcrypt = require('bcrypt');
+-
+-// POST /api/users/login
+-router.post('/login', async (req, res) => {
+-  const { idNumber, password } = req.body;
+-
++router.delete('/:id', async (req, res) => {
+   try {
+-    const user = await User.findOne({ idNumber });
+-    if (!user) return res.status(401).json({ error: 'Invalid credentials' });
+-
+-    const isMatch = await bcrypt.compare(password, user.password);
+-    if (!isMatch) return res.status(401).json({ error: 'Invalid credentials' });
+-
+-    res.json({
+-      message: 'Login successful',
+-      isAdmin: user.isAdmin || false,
+-      isSuperAdmin: user.idNumber === 'Rahmann' // Replace with your actual super admin ID
+-    });
+-  } catch (err) {
+-    res.status(500).json({ error: err.message });
++    const user = await User.findByIdAndDelete(req.params.id);
++    if (!user) return res.status(404).json({ error: 'User not found' });
++    return res.json({ message: 'User deleted' });
++  } catch (error) {
++    return res.status(500).json({ error: error.message });
+   }
+ });
+ 
+-
+ module.exports = router;
+--- /home/oai/share/football-app-audit/public/tournament-manager.html	2026-12-03 17:30:32.890566204 +0000
++++ public/tournament-manager.html	2026-12-03 17:33:25.130924825 +0000
+@@ -130,8 +130,7 @@
+       <td>
+         <select id="yearSelect">
+           <option value="">Select Year</option>
+-          <option value="2024">2024</option>
+-          <option value="2025">2025</option>
++          
+         </select>
+       </td>
+       <td>
+@@ -193,7 +192,7 @@
+       const submitTournament = document.getElementById("submitTournament");
+ 
+       const currentYear = new Date().getFullYear();
+-      for (let y = 2000; y <= currentYear; y++) {
++      for (let y = currentYear + 2; y >= 2000; y--) {
+         const option = document.createElement("option");
+         option.value = y;
+         option.textContent = y;
+@@ -202,7 +201,7 @@
+ 
+       yearSelect.addEventListener("change", () => {
+         const year = yearSelect.value;
+-        fetch(`https://football-tournament-api.onrender.com/api/tournament/by-year/${year}`)
++        fetch(`/api/tournaments/by-year/${year}`)
+           .then(res => res.json())
+           .then(data => {
+             tournamentSelect.innerHTML = "";
+@@ -239,7 +238,7 @@
+           description: document.getElementById("tournamentDescription").value
+         };
+ 
+-        fetch("https://football-tournament-api.onrender.com/api/tournament", {
++        fetch("/api/tournaments", {
+           method: "POST",
+           headers: { "Content-Type": "application/json" },
+           body: JSON.stringify(payload)
+--- /home/oai/share/football-app-audit/public/team_details_admin.html	2026-12-03 17:30:35.562549839 +0000
++++ public/team_details_admin.html	2026-12-03 17:33:25.136924803 +0000
+@@ -2,80 +2,128 @@
+ <html lang="en">
+ <head>
+   <meta charset="UTF-8">
+-  <title>Admin Team Details</title>
++  <meta name="viewport" content="width=device-width, initial-scale=1.0">
++  <title>Tournament Teams</title>
+   <style>
+-    body {
+-      font-family: Arial, sans-serif;
+-      padding: 20px;
+-    }
+-    .team-section {
+-      margin-bottom: 30px;
+-    }
+-    .team-section h3 {
+-      margin-bottom: 10px;
+-    }
+-    .player-list {
+-      list-style-type: none;
+-      padding-left: 0;
+-    }
+-    .unassigned-section {
+-      border-top: 1px solid #ccc;
+-      padding-top: 20px;
+-    }
++    :root { color-scheme: light; --blue:#1769e0; --border:#dbe3ef; --muted:#667085; }
++    * { box-sizing: border-box; }
++    body { margin:0; font-family:Arial,sans-serif; background:#f6f8fb; color:#172033; }
++    header { background:#0d47a1; color:white; padding:20px; }
++    main { width:min(1100px, 94%); margin:24px auto; }
++    .toolbar,.card { background:white; border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:18px; }
++    .toolbar { display:flex; gap:10px; align-items:end; flex-wrap:wrap; }
++    label { display:block; font-size:13px; font-weight:700; margin-bottom:6px; }
++    input,select { padding:10px; border:1px solid #aeb8c7; border-radius:8px; min-width:220px; }
++    button { border:0; border-radius:8px; padding:10px 14px; cursor:pointer; background:var(--blue); color:white; font-weight:700; }
++    button.secondary { background:#475467; } button.danger { background:#c62828; }
++    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
++    .team-title { display:flex; align-items:center; justify-content:space-between; gap:10px; }
++    ul { padding-left:20px; } li { margin:8px 0; }
++    .player-row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
++    .player-row button { padding:5px 8px; font-size:12px; }
++    .empty { color:var(--muted); } .message { min-height:22px; margin:8px 0; font-weight:700; }
++    .error { color:#b42318; } .success { color:#067647; }
+   </style>
+ </head>
+ <body>
+-  <h2>Admin Team Details</h2>
+-  <button onclick="createTeam()">Create Team</button>
+-
+-  <div id="team-list"></div>
+-
+-  <div class="unassigned-section">
+-    <h4>Unassigned Players</h4>
+-    <ul id="unassigned-list" class="player-list"></ul>
++<header>
++  <h1 id="pageTitle">Tournament Teams</h1>
++  <div id="tournamentMeta"></div>
++</header>
++<main>
++  <div class="toolbar">
++    <div><label for="newTeamName">New team</label><input id="newTeamName" placeholder="Team name"></div>
++    <button id="createTeamBtn">Create Team</button>
++    <button class="secondary" onclick="history.back()">Back</button>
+   </div>
++  <div id="message" class="message" aria-live="polite"></div>
++  <div id="teamGrid" class="grid"></div>
++</main>
++<script>
++  const tournamentId = new URLSearchParams(location.search).get('tournamentId');
++  const api = {
++    summary: () => `/api/tournaments/${encodeURIComponent(tournamentId)}/teams`,
++    createTeam: () => `/api/tournaments/${encodeURIComponent(tournamentId)}/teams`,
++    team: (teamId) => `/api/teams/${encodeURIComponent(teamId)}`,
++    players: (teamId) => `/api/teams/${encodeURIComponent(teamId)}/players`,
++    player: (teamId, playerId) => `/api/teams/${encodeURIComponent(teamId)}/players/${encodeURIComponent(playerId)}`
++  };
++  let state = { tournament:null, teams:[], unassignedPlayers:[] };
++
++  function showMessage(text, type='') {
++    const el = document.getElementById('message');
++    el.textContent = text; el.className = `message ${type}`;
++  }
++
++  async function request(url, options={}) {
++    const response = await fetch(url, {
++      ...options,
++      headers: { 'Content-Type':'application/json', ...(options.headers || {}) }
++    });
++    const data = await response.json().catch(() => ({}));
++    if (!response.ok) throw new Error(data.error || 'Request failed');
++    return data;
++  }
++
++  async function load() {
++    if (!tournamentId) { showMessage('Tournament ID is missing.', 'error'); return; }
++    try {
++      state = await request(api.summary());
++      document.getElementById('pageTitle').textContent = `${state.tournament.name} — Teams`;
++      document.getElementById('tournamentMeta').textContent = `${state.tournament.type} • ${state.tournament.location || 'Location not set'}`;
++      render();
++    } catch (error) { showMessage(error.message, 'error'); }
++  }
++
++  function render() {
++    const grid = document.getElementById('teamGrid');
++    if (!state.teams.length) { grid.innerHTML = '<div class="card empty">No teams yet. Create the first team above.</div>'; return; }
++    grid.innerHTML = state.teams.map(team => `
++      <section class="card">
++        <div class="team-title"><h2>${escapeHtml(team.name)}</h2><button class="secondary" onclick="renameTeam('${team._id}','${escapeAttribute(team.name)}')">Rename</button></div>
++        <ul>${team.players.length ? team.players.map(player => `
++          <li class="player-row"><span>${escapeHtml(player.name)}${team.captain?._id === player._id ? ' (C)' : ''}${team.viceCaptain?._id === player._id ? ' (VC)' : ''}</span>
++          <button class="danger" onclick="removePlayer('${team._id}','${player._id}')">Remove</button></li>`).join('') : '<li class="empty">No players assigned</li>'}</ul>
++        <div>
++          <select id="player-${team._id}">
++            <option value="">Select an unassigned player</option>
++            ${state.unassignedPlayers.map(player => `<option value="${player._id}">${escapeHtml(player.name)}</option>`).join('')}
++          </select>
++          <button onclick="addPlayer('${team._id}')">Add Player</button>
++        </div>
++      </section>`).join('');
++  }
++
++  function escapeHtml(value='') { const d=document.createElement('div'); d.textContent=value; return d.innerHTML; }
++  function escapeAttribute(value='') { return String(value).replace(/&/g,'&amp;').replace(/'/g,'&#39;').replace(/"/g,'&quot;'); }
++
++  document.getElementById('createTeamBtn').addEventListener('click', async () => {
++    const input = document.getElementById('newTeamName'); const name = input.value.trim();
++    if (!name) return showMessage('Enter a team name.', 'error');
++    try { await request(api.createTeam(), { method:'POST', body:JSON.stringify({ name }) }); input.value=''; showMessage('Team created.', 'success'); await load(); }
++    catch (error) { showMessage(error.message, 'error'); }
++  });
++
++  async function renameTeam(teamId, currentName) {
++    const name = prompt('Team name:', currentName); if (!name?.trim()) return;
++    try { await request(api.team(teamId), { method:'PUT', body:JSON.stringify({ name:name.trim() }) }); showMessage('Team updated.', 'success'); await load(); }
++    catch (error) { showMessage(error.message, 'error'); }
++  }
++
++  async function addPlayer(teamId) {
++    const playerId = document.getElementById(`player-${teamId}`).value;
++    if (!playerId) return showMessage('Select a player.', 'error');
++    try { await request(api.players(teamId), { method:'POST', body:JSON.stringify({ playerId }) }); showMessage('Player added.', 'success'); await load(); }
++    catch (error) { showMessage(error.message, 'error'); }
++  }
++
++  async function removePlayer(teamId, playerId) {
++    if (!confirm('Remove this player from the team?')) return;
++    try { await request(api.player(teamId, playerId), { method:'DELETE' }); showMessage('Player removed.', 'success'); await load(); }
++    catch (error) { showMessage(error.message, 'error'); }
++  }
+ 
+-  <script>
+-    const urlParams = new URLSearchParams(window.location.search);
+-    const tournamentId = urlParams.get('tournamentId');
+-
+-    if (!tournamentId) {
+-      alert('Tournament ID is missing in the URL.');
+-    } else {
+-      fetch(`/api/tournaments/${tournamentId}/teams`)
+-        .then(res => {
+-          if (!res.ok) throw new Error('Failed to fetch team data');
+-          return res.json();
+-        })
+-        .then(data => {
+-          const teamList = document.getElementById('team-list');
+-          teamList.innerHTML = '';
+-
+-          data.teams.forEach(team => {
+-            const teamDiv = document.createElement('div');
+-            teamDiv.className = 'team-section';
+-            teamDiv.innerHTML = `
+-              <h3>${team.name}</h3>
+-              <ul class="player-list">
+-                ${team.players.map(p => `<li>${p.name}</li>`).join('')}
+-              </ul>
+-            `;
+-            teamList.appendChild(teamDiv);
+-          });
+-
+-          const unassignedList = document.getElementById('unassigned-list');
+-          unassignedList.innerHTML = data.unassignedPlayers.map(p => `<li>${p.name}</li>`).join('');
+-        })
+-        .catch(err => {
+-          console.error('Error loading team data:', err);
+-          alert('Error loading team data.');
+-        });
+-    }
+-
+-    function createTeam() {
+-      // You can implement the team creation logic here
+-      alert('Create Team button clicked!');
+-    }
+-  </script>
++  load();
++</script>
+ </body>
+ </html>

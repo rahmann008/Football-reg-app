@@ -130,8 +130,7 @@ button:hover {
       <td>
         <select id="yearSelect">
           <option value="">Select Year</option>
-          <option value="2024">2024</option>
-          <option value="2025">2025</option>
+          
         </select>
       </td>
       <td>
@@ -193,7 +192,7 @@ button:hover {
       const submitTournament = document.getElementById("submitTournament");
 
       const currentYear = new Date().getFullYear();
-      for (let y = 2000; y <= currentYear; y++) {
+      for (let y = currentYear + 2; y >= 2000; y--) {
         const option = document.createElement("option");
         option.value = y;
         option.textContent = y;
@@ -202,7 +201,7 @@ button:hover {
 
       yearSelect.addEventListener("change", () => {
         const year = yearSelect.value;
-        fetch(`https://football-tournament-api.onrender.com/api/tournament/by-year/${year}`)
+        fetch(`/api/tournaments/by-year/${year}`)
           .then(res => res.json())
           .then(data => {
             tournamentSelect.innerHTML = "";
@@ -239,7 +238,7 @@ button:hover {
           description: document.getElementById("tournamentDescription").value
         };
 
-        fetch("https://football-tournament-api.onrender.com/api/tournament", {
+        fetch("/api/tournaments", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)

@@ -1,41 +1,35 @@
 const express = require('express');
+const { hashPassword } = require('../utils/passwords');
 const router = express.Router();
 const User = require('../models/User');
 
-// POST /api/signup
 router.post('/', async (req, res) => {
   try {
-    const {
-      name,
-      fatherName,
-      dob,
-      idType,
-      idNumber,
-      phone,
-      password
-    } = req.body;
-
-    if (!password || password.length < 6) {
-      return res.status(400).json({ error: 'Password must be at least 6 characters long' });
+    const { name, fatherName, dob, idType, idNumber, phone, password } = req.body;
+    if (!name || !idNumber || !password) {
+      return res.status(400).json({ error: 'name, idNumber and password are required' });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters long' });
+    }
+    if (await User.exists({ idNumber: idNumber.trim() })) {
+      return res.status(409).json({ error: 'An account with this ID number already exists' });
     }
 
-    const user = new User({
-      name,
-      fatherName,
-      dob,
-      idType,
-      idNumber,
+    const hashedPassword = await hashPassword(password);
+    await User.create({
+      name, fatherName, dob, idType,
+      idNumber: idNumber.trim(),
       phone,
-      password,
-      isAdmin: false
+      password: hashedPassword,
+      isAdmin: false,
+      isSuperAdmin: false
     });
 
-    await user.save();
-    res.status(201).json({ message: 'Signup successful. Awaiting admin approval.' });
+    return res.status(201).json({ message: 'Signup successful.' });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    return res.status(400).json({ error: error.message });
   }
 });
 
 module.exports = router;
-

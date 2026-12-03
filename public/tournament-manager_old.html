@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Tournament Manager</title>
+<style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #f4f4f4;
+    }
+    h1 {
+      color: #333;
+    }
+    select, button, input, textarea {
+      padding: 8px;
+      margin: 10px 0;
+      width: 100%;
+      max-width: 400px;
+      box-sizing: border-box;
+    }
+    button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    #tournamentModal {
+      display: none;
+      position: fixed;
+      top: 20%;
+      left: 50%;
+      transform: translate(-50%, -20%);
+      background-color: white;
+      padding: 20px;
+      border: 2px solid #333;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+      z-index: 1000;
+    }
+    #overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 999;
+    }
+  </style>
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+    color: #fff;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    max-width: 800px;
+    margin: 40px auto;
+    background: #1e2a38;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.5);
+}
+
+h1, h2 {
+    text-align: center;
+    color: #f9d342;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+input[type="text"],
+input[type="date"],
+select,
+textarea {
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    background: #f0f0f0;
+    color: #333;
+}
+
+button {
+    padding: 12px;
+    background-color: #f9d342;
+    color: #000;
+    font-weight: bold;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+button:hover {
+    background-color: #ffcc00;
+}
+
+@media (max-width: 600px) {
+    .container {
+        margin: 20px;
+        padding: 20px;
+    }
+}
+</style></head>
+<body>
+<!-- <h1>Tournament Manager</h1>
+<label for="yearSelect">Select Year:</label>
+<select id="yearSelect"></select>
+<label for="tournamentSelect">Select Tournament:</label>
+<select id="tournamentSelect"></select>
+
+<button onclick="goToTeamDetails()">OK</button>
+
+<button id="createTournamentBtn">Create Tournament</button> -->
+<div style="display: flex; justify-content: center; margin-top: 300px;">
+  <table>
+    <tr>
+      <td>
+        <select id="yearSelect">
+          <option value="">Select Year</option>
+          <option value="2024">2024</option>
+          <option value="2025">2025</option>
+        </select>
+      </td>
+      <td>
+        <select id="tournamentSelect">
+          <option value="">Select Tournament</option>
+          <!-- Dynamically populated -->
+        </select>
+      </td>
+      <!-- <td>
+        <button onclick="createTournament()">Create Tournament</button>
+      </td> -->
+      <td>
+        <button onclick="goToTeamDetails()">OK</button>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <div style="display: flex; justify-content: center; margin-top: 150px;">
+       <!--  <button onclick="createTournament()">Create Tournament</button> -->
+         <button id="createTournamentBtn">Create Tournament</button> 
+        </div>
+      </td>
+    </tr>
+  </table>
+</div>
+
+<div id="overlay"></div>
+<div id="tournamentModal">
+<h2>Create Tournament</h2>
+<label for="tournamentName">Name:</label>
+<input id="tournamentName" type="text"/>
+<label for="tournamentType">Type:</label>
+<select id="tournamentType">
+<option value="3's">3's</option>
+<option value="5's">5's</option>
+<option value="7's">7's</option>
+<option value="9's">9's</option>
+<option value="11's">11's</option>
+</select>
+<label for="tournamentLocation">Location:</label>
+<input id="tournamentLocation" type="text"/>
+<label for="tournamentStart">Start Date:</label>
+<input id="tournamentStart" type="date"/>
+<label for="tournamentEnd">End Date:</label>
+<input id="tournamentEnd" type="date"/>
+<label for="tournamentDescription">Description:</label>
+<textarea id="tournamentDescription"></textarea>
+<button id="submitTournament">Submit</button>
+<button id="closeModal">Cancel</button>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const yearSelect = document.getElementById("yearSelect");
+      const tournamentSelect = document.getElementById("tournamentSelect");
+      const createTournamentBtn = document.getElementById("createTournamentBtn");
+      const tournamentModal = document.getElementById("tournamentModal");
+      const overlay = document.getElementById("overlay");
+      const closeModal = document.getElementById("closeModal");
+      const submitTournament = document.getElementById("submitTournament");
+
+      const currentYear = new Date().getFullYear();
+      for (let y = 2000; y <= currentYear; y++) {
+        const option = document.createElement("option");
+        option.value = y;
+        option.textContent = y;
+        yearSelect.appendChild(option);
+      }
+
+      yearSelect.addEventListener("change", () => {
+        const year = yearSelect.value;
+        fetch(`https://football-tournament-api.onrender.com/api/tournament/by-year/${year}`)
+          .then(res => res.json())
+          .then(data => {
+            tournamentSelect.innerHTML = "";
+            data.forEach(t => {
+              const option = document.createElement("option");
+              option.value = t._id;
+              option.textContent = t.name;
+              tournamentSelect.appendChild(option);
+            });
+          })
+          .catch(err => {
+            console.error("Error loading tournaments:", err);
+            alert("Failed to load tournaments.");
+          });
+      });
+
+      createTournamentBtn.addEventListener("click", () => {
+        tournamentModal.style.display = "block";
+        overlay.style.display = "block";
+      });
+
+      closeModal.addEventListener("click", () => {
+        tournamentModal.style.display = "none";
+        overlay.style.display = "none";
+      });
+
+      submitTournament.addEventListener("click", () => {
+        const payload = {
+          name: document.getElementById("tournamentName").value,
+          type: document.getElementById("tournamentType").value,
+          location: document.getElementById("tournamentLocation").value,
+          startDate: document.getElementById("tournamentStart").value,
+          endDate: document.getElementById("tournamentEnd").value,
+          description: document.getElementById("tournamentDescription").value
+        };
+
+        fetch("https://football-tournament-api.onrender.com/api/tournament", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+        .then(res => {
+          if (!res.ok) {
+            return res.text().then(text => { throw new Error(text); });
+          }
+          return res.json();
+        })
+        .then(data => {
+          alert("Tournament created successfully!");
+          tournamentModal.style.display = "none";
+          overlay.style.display = "none";
+          yearSelect.dispatchEvent(new Event("change"));
+        })
+        .catch(err => {
+          console.error("Error creating tournament:", err);
+          alert("Failed to create tournament: " + err.message);
+        });
+      });
+    });
+  </script>
+  
+<script>
+  function goToTeamDetails() {
+    const year = document.getElementById('yearSelect').value;
+    const tournamentId = document.getElementById('tournamentSelect').value;
+
+    if (!year || !tournamentId) {
+      alert('Please select both year and tournament.');
+      return;
+    }
+
+    // Redirect to team-details page with query params
+   // window.location.href = `/admin/team-details?tournamentId=${tournamentId}`;
+   window.location.href = `team_details_admin.html?tournamentId=${tournamentId}&year=${year}`;
+  }
+</script>
+
+</body>
+</html>

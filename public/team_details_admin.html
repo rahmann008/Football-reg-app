@@ -2,80 +2,128 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Admin Team Details</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tournament Teams</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      padding: 20px;
-    }
-    .team-section {
-      margin-bottom: 30px;
-    }
-    .team-section h3 {
-      margin-bottom: 10px;
-    }
-    .player-list {
-      list-style-type: none;
-      padding-left: 0;
-    }
-    .unassigned-section {
-      border-top: 1px solid #ccc;
-      padding-top: 20px;
-    }
+    :root { color-scheme: light; --blue:#1769e0; --border:#dbe3ef; --muted:#667085; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:Arial,sans-serif; background:#f6f8fb; color:#172033; }
+    header { background:#0d47a1; color:white; padding:20px; }
+    main { width:min(1100px, 94%); margin:24px auto; }
+    .toolbar,.card { background:white; border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:18px; }
+    .toolbar { display:flex; gap:10px; align-items:end; flex-wrap:wrap; }
+    label { display:block; font-size:13px; font-weight:700; margin-bottom:6px; }
+    input,select { padding:10px; border:1px solid #aeb8c7; border-radius:8px; min-width:220px; }
+    button { border:0; border-radius:8px; padding:10px 14px; cursor:pointer; background:var(--blue); color:white; font-weight:700; }
+    button.secondary { background:#475467; } button.danger { background:#c62828; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+    .team-title { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    ul { padding-left:20px; } li { margin:8px 0; }
+    .player-row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .player-row button { padding:5px 8px; font-size:12px; }
+    .empty { color:var(--muted); } .message { min-height:22px; margin:8px 0; font-weight:700; }
+    .error { color:#b42318; } .success { color:#067647; }
   </style>
 </head>
 <body>
-  <h2>Admin Team Details</h2>
-  <button onclick="createTeam()">Create Team</button>
-
-  <div id="team-list"></div>
-
-  <div class="unassigned-section">
-    <h4>Unassigned Players</h4>
-    <ul id="unassigned-list" class="player-list"></ul>
+<header>
+  <h1 id="pageTitle">Tournament Teams</h1>
+  <div id="tournamentMeta"></div>
+</header>
+<main>
+  <div class="toolbar">
+    <div><label for="newTeamName">New team</label><input id="newTeamName" placeholder="Team name"></div>
+    <button id="createTeamBtn">Create Team</button>
+    <button class="secondary" onclick="history.back()">Back</button>
   </div>
+  <div id="message" class="message" aria-live="polite"></div>
+  <div id="teamGrid" class="grid"></div>
+</main>
+<script>
+  const tournamentId = new URLSearchParams(location.search).get('tournamentId');
+  const api = {
+    summary: () => `/api/tournaments/${encodeURIComponent(tournamentId)}/teams`,
+    createTeam: () => `/api/tournaments/${encodeURIComponent(tournamentId)}/teams`,
+    team: (teamId) => `/api/teams/${encodeURIComponent(teamId)}`,
+    players: (teamId) => `/api/teams/${encodeURIComponent(teamId)}/players`,
+    player: (teamId, playerId) => `/api/teams/${encodeURIComponent(teamId)}/players/${encodeURIComponent(playerId)}`
+  };
+  let state = { tournament:null, teams:[], unassignedPlayers:[] };
 
-  <script>
-    const urlParams = new URLSearchParams(window.location.search);
-    const tournamentId = urlParams.get('tournamentId');
+  function showMessage(text, type='') {
+    const el = document.getElementById('message');
+    el.textContent = text; el.className = `message ${type}`;
+  }
 
-    if (!tournamentId) {
-      alert('Tournament ID is missing in the URL.');
-    } else {
-      fetch(`/api/tournaments/${tournamentId}/teams`)
-        .then(res => {
-          if (!res.ok) throw new Error('Failed to fetch team data');
-          return res.json();
-        })
-        .then(data => {
-          const teamList = document.getElementById('team-list');
-          teamList.innerHTML = '';
+  async function request(url, options={}) {
+    const response = await fetch(url, {
+      ...options,
+      headers: { 'Content-Type':'application/json', ...(options.headers || {}) }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  }
 
-          data.teams.forEach(team => {
-            const teamDiv = document.createElement('div');
-            teamDiv.className = 'team-section';
-            teamDiv.innerHTML = `
-              <h3>${team.name}</h3>
-              <ul class="player-list">
-                ${team.players.map(p => `<li>${p.name}</li>`).join('')}
-              </ul>
-            `;
-            teamList.appendChild(teamDiv);
-          });
+  async function load() {
+    if (!tournamentId) { showMessage('Tournament ID is missing.', 'error'); return; }
+    try {
+      state = await request(api.summary());
+      document.getElementById('pageTitle').textContent = `${state.tournament.name} — Teams`;
+      document.getElementById('tournamentMeta').textContent = `${state.tournament.type} • ${state.tournament.location || 'Location not set'}`;
+      render();
+    } catch (error) { showMessage(error.message, 'error'); }
+  }
 
-          const unassignedList = document.getElementById('unassigned-list');
-          unassignedList.innerHTML = data.unassignedPlayers.map(p => `<li>${p.name}</li>`).join('');
-        })
-        .catch(err => {
-          console.error('Error loading team data:', err);
-          alert('Error loading team data.');
-        });
-    }
+  function render() {
+    const grid = document.getElementById('teamGrid');
+    if (!state.teams.length) { grid.innerHTML = '<div class="card empty">No teams yet. Create the first team above.</div>'; return; }
+    grid.innerHTML = state.teams.map(team => `
+      <section class="card">
+        <div class="team-title"><h2>${escapeHtml(team.name)}</h2><button class="secondary" onclick="renameTeam('${team._id}','${escapeAttribute(team.name)}')">Rename</button></div>
+        <ul>${team.players.length ? team.players.map(player => `
+          <li class="player-row"><span>${escapeHtml(player.name)}${team.captain?._id === player._id ? ' (C)' : ''}${team.viceCaptain?._id === player._id ? ' (VC)' : ''}</span>
+          <button class="danger" onclick="removePlayer('${team._id}','${player._id}')">Remove</button></li>`).join('') : '<li class="empty">No players assigned</li>'}</ul>
+        <div>
+          <select id="player-${team._id}">
+            <option value="">Select an unassigned player</option>
+            ${state.unassignedPlayers.map(player => `<option value="${player._id}">${escapeHtml(player.name)}</option>`).join('')}
+          </select>
+          <button onclick="addPlayer('${team._id}')">Add Player</button>
+        </div>
+      </section>`).join('');
+  }
 
-    function createTeam() {
-      // You can implement the team creation logic here
-      alert('Create Team button clicked!');
-    }
-  </script>
+  function escapeHtml(value='') { const d=document.createElement('div'); d.textContent=value; return d.innerHTML; }
+  function escapeAttribute(value='') { return String(value).replace(/&/g,'&amp;').replace(/'/g,'&#39;').replace(/"/g,'&quot;'); }
+
+  document.getElementById('createTeamBtn').addEventListener('click', async () => {
+    const input = document.getElementById('newTeamName'); const name = input.value.trim();
+    if (!name) return showMessage('Enter a team name.', 'error');
+    try { await request(api.createTeam(), { method:'POST', body:JSON.stringify({ name }) }); input.value=''; showMessage('Team created.', 'success'); await load(); }
+    catch (error) { showMessage(error.message, 'error'); }
+  });
+
+  async function renameTeam(teamId, currentName) {
+    const name = prompt('Team name:', currentName); if (!name?.trim()) return;
+    try { await request(api.team(teamId), { method:'PUT', body:JSON.stringify({ name:name.trim() }) }); showMessage('Team updated.', 'success'); await load(); }
+    catch (error) { showMessage(error.message, 'error'); }
+  }
+
+  async function addPlayer(teamId) {
+    const playerId = document.getElementById(`player-${teamId}`).value;
+    if (!playerId) return showMessage('Select a player.', 'error');
+    try { await request(api.players(teamId), { method:'POST', body:JSON.stringify({ playerId }) }); showMessage('Player added.', 'success'); await load(); }
+    catch (error) { showMessage(error.message, 'error'); }
+  }
+
+  async function removePlayer(teamId, playerId) {
+    if (!confirm('Remove this player from the team?')) return;
+    try { await request(api.player(teamId, playerId), { method:'DELETE' }); showMessage('Player removed.', 'success'); await load(); }
+    catch (error) { showMessage(error.message, 'error'); }
+  }
+
+  load();
+</script>
 </body>
 </html>

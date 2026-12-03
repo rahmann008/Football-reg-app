@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Team Details</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    .team-section {
+      margin-bottom: 30px;
+    }
+    .team-section h3 {
+      margin-bottom: 10px;
+    }
+    .player-list {
+      list-style-type: none;
+      padding-left: 0;
+    }
+    .unassigned-section {
+      border-top: 1px solid #ccc;
+      padding-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Admin Team Details</h2>
+  <button onclick="createTeam()">Create Team</button>
+
+  <div id="team-list"></div>
+
+  <div class="unassigned-section">
+    <h4>Unassigned Players</h4>
+    <ul id="unassigned-list" class="player-list"></ul>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const tournamentId = urlParams.get('tournamentId');
+
+    if (!tournamentId) {
+      alert('Tournament ID is missing in the URL.');
+    } else {
+      fetch(`/api/tournaments/${tournamentId}/teams`)
+        .then(res => {
+          if (!res.ok) throw new Error('Failed to fetch team data');
+          return res.json();
+        })
+        .then(data => {
+          const teamList = document.getElementById('team-list');
+          teamList.innerHTML = '';
+
+          data.teams.forEach(team => {
+            const teamDiv = document.createElement('div');
+            teamDiv.className = 'team-section';
+            teamDiv.innerHTML = `
+              <h3>${team.name}</h3>
+              <ul class="player-list">
+                ${team.players.map(p => `<li>${p.name}</li>`).join('')}
+              </ul>
+            `;
+            teamList.appendChild(teamDiv);
+          });
+
+          const unassignedList = document.getElementById('unassigned-list');
+          unassignedList.innerHTML = data.unassignedPlayers.map(p => `<li>${p.name}</li>`).join('');
+        })
+        .catch(err => {
+          console.error('Error loading team data:', err);
+          alert('Error loading team data.');
+        });
+    }
+
+    function createTeam() {
+      // You can implement the team creation logic here
+      alert('Create Team button clicked!');
+    }
+  </script>
+</body>
+</html>
